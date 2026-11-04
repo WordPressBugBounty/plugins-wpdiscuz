@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: wpDiscuz\n"
-"POT-Creation-Date: 2026-10-25 15:45+0400\n"
+"POT-Creation-Date: 2026-11-04 15:51+0400\n"
 "PO-Revision-Date: 2026-09-13 15:11+0400\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -20,13 +20,12 @@ msgstr ""
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPathExcluded-0: *.min.js\n"
 
-#: class.WpdiscuzCore.php:607
+#: class.WpdiscuzCore.php:615
 msgid ""
-"<strong>Error:</strong> The comment could not be saved. Please try again "
-"later."
+"<strong>Error:</strong> The comment could not be saved. Please try again later."
 msgstr ""
 
-#: class.WpdiscuzCore.php:821
+#: class.WpdiscuzCore.php:829
 #: options/pro-teasers/templates/wpdiscuz-comment-author-info.php:443
 #: options/pro-teasers/templates/wpdiscuz-comment-author-info.php:446
 #: options/pro-teasers/templates/wpdiscuz-frontend-moderation.php:98
@@ -34,84 +33,84 @@ msgstr ""
 msgid "Spam"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1335 class.WpdiscuzCore.php:2822
-#: class.WpdiscuzCore.php:2825
+#: class.WpdiscuzCore.php:1343 class.WpdiscuzCore.php:2831
+#: class.WpdiscuzCore.php:2834
 msgid "Dashboard"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1339 class.WpdiscuzCore.php:1984
-#: class.WpdiscuzCore.php:2832 class.WpdiscuzCore.php:2835
+#: class.WpdiscuzCore.php:1347 class.WpdiscuzCore.php:1993
+#: class.WpdiscuzCore.php:2841 class.WpdiscuzCore.php:2844
 #: options/html-options.php:724 options/html-options.php:903
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:257
 msgid "Settings"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1344 class.WpdiscuzCore.php:2843
-#: class.WpdiscuzCore.php:2846
+#: class.WpdiscuzCore.php:1352 class.WpdiscuzCore.php:2852
+#: class.WpdiscuzCore.php:2855
 #: options/pro-teasers/templates/wpdiscuz-comment-author-info.php:205
 msgid "Phrases"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1349 class.WpdiscuzCore.php:2854
-#: class.WpdiscuzCore.php:2857
+#: class.WpdiscuzCore.php:1357 class.WpdiscuzCore.php:2863
+#: class.WpdiscuzCore.php:2866
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:924
 msgid "Tools"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1386
+#: class.WpdiscuzCore.php:1394
 msgid "Do you really want to reset all options?"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1387
+#: class.WpdiscuzCore.php:1395
 msgid "Do you really want to reset tab options?"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1388
+#: class.WpdiscuzCore.php:1396
 msgid "Do you really want to remove voting data?"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1389
+#: class.WpdiscuzCore.php:1397
 msgid "Do you really want to remove social network avatars ?"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1390
+#: class.WpdiscuzCore.php:1398
 msgid "Do you really want to reset phrases?"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1391
+#: class.WpdiscuzCore.php:1399
 msgid "Do you really want to delete this attachment?"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1392
+#: class.WpdiscuzCore.php:1400
 msgid "Do you really want to delete comments and users cache?"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1453
+#: class.WpdiscuzCore.php:1461
 msgid "Please check one of reasons before sending feedback!"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1454 utils/deactivation-reason-modal.php:173
+#: class.WpdiscuzCore.php:1462 utils/deactivation-reason-modal.php:173
 msgid "Please provide more information"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1477 class.WpdiscuzCore.php:1652
-#: class.WpdiscuzCore.php:2526
+#: class.WpdiscuzCore.php:1485 class.WpdiscuzCore.php:1660
+#: class.WpdiscuzCore.php:2535
 msgid "No text is selected. Please select a part of text from post content."
 msgstr ""
 
-#: class.WpdiscuzCore.php:1533
+#: class.WpdiscuzCore.php:1541
 msgid "File type is not allowed"
 msgstr ""
 
-#: class.WpdiscuzCore.php:1985
+#: class.WpdiscuzCore.php:1994
 msgid "Uninstall"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2135 options/phrases-layouts/phrases-comment.php:61
+#: class.WpdiscuzCore.php:2144 options/phrases-layouts/phrases-comment.php:61
 msgid "Admin"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2138 class.WpdiscuzCore.php:2151
+#: class.WpdiscuzCore.php:2147 class.WpdiscuzCore.php:2160
 #: options/phrases-layouts/phrases-comment.php:63
 #: options/pro-teasers/templates/wpdiscuz-comment-search.php:414
 #: options/pro-teasers/templates/wpdiscuz-comment-search.php:417
@@ -119,17 +118,17 @@ msgstr ""
 msgid "Author"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2141 options/phrases-layouts/phrases-comment.php:65
+#: class.WpdiscuzCore.php:2150 options/phrases-layouts/phrases-comment.php:65
 msgid "Editor"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2144 options/phrases-layouts/phrases-comment.php:69
+#: class.WpdiscuzCore.php:2153 options/phrases-layouts/phrases-comment.php:69
 #: options/pro-teasers/templates/wpdiscuz-advanced-likers.php:133
 #: options/pro-teasers/templates/wpdiscuz-mycred-integration.php:88
 msgid "Member"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2152 options/phrases-layouts/phrases-comment.php:67
+#: class.WpdiscuzCore.php:2161 options/phrases-layouts/phrases-comment.php:67
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:181
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:184
 #: options/pro-teasers/templates/wpdiscuz-giphy-integration.php:133
@@ -137,71 +136,71 @@ msgstr ""
 msgid "Guest"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2172
+#: class.WpdiscuzCore.php:2181
 msgid "Invalid comment"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2524
+#: class.WpdiscuzCore.php:2533
 msgid "Selected Text"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2531
+#: class.WpdiscuzCore.php:2540
 msgid "Your Question to Readers"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2533
+#: class.WpdiscuzCore.php:2542
 msgid ""
-"A simple question or a call to leave a feedback on the selected part of "
-"text. Something like &quot;By the way. Do you agree with this?&quot; or "
-"&quot;Would love your thoughts, please comment on this.&quot;"
+"A simple question or a call to leave a feedback on the selected part of text. "
+"Something like &quot;By the way. Do you agree with this?&quot; or &quot;Would "
+"love your thoughts, please comment on this.&quot;"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2539
+#: class.WpdiscuzCore.php:2548
 msgid "e.g: Any thoughts on this?"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2544
+#: class.WpdiscuzCore.php:2553
 msgid "Feedback Button Display Type"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2546
+#: class.WpdiscuzCore.php:2555
 msgid ""
-"By default the inline feedback form is closed and only the button is "
-"displayed. Once reader scrolled and reached to the selected text part, this "
-"button animates with comment button size and color changes attracting "
-"readers attention. Readers click on the button and open your question with "
-"feedback form. Using this option you can keep opened the feedback form. "
-"Readers can close it using [x] button."
+"By default the inline feedback form is closed and only the button is displayed. "
+"Once reader scrolled and reached to the selected text part, this button "
+"animates with comment button size and color changes attracting readers "
+"attention. Readers click on the button and open your question with feedback "
+"form. Using this option you can keep opened the feedback form. Readers can "
+"close it using [x] button."
 msgstr ""
 
-#: class.WpdiscuzCore.php:2554
+#: class.WpdiscuzCore.php:2563
 msgid "CLOSED"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2564
+#: class.WpdiscuzCore.php:2573
 msgid "OPENED"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2575
+#: class.WpdiscuzCore.php:2584
 msgid "Add Inline Feedback Button"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2864 class.WpdiscuzCore.php:2867
+#: class.WpdiscuzCore.php:2873 class.WpdiscuzCore.php:2876
 #: options/class.WpdiscuzAddons.php:37 options/class.WpdiscuzAddons.php:38
 #: options/html-options.php:29
 msgid "Addons"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2875 class.WpdiscuzCore.php:2878
-#: class.WpdiscuzCore.php:2889
+#: class.WpdiscuzCore.php:2884 class.WpdiscuzCore.php:2887
+#: class.WpdiscuzCore.php:2898
 msgid "Purge All Caches"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2886
+#: class.WpdiscuzCore.php:2895
 msgid "Purge This Url Caches"
 msgstr ""
 
-#: class.WpdiscuzCore.php:2971
+#: class.WpdiscuzCore.php:2980
 msgid ""
 "This is just a demo of wpDiscuz comment section.<br>\n"
 "            Further customization can be done in the Dashboard > wpDiscuz > "
@@ -210,19 +209,19 @@ msgid ""
 "wpDiscuz > Forms admin page."
 msgstr ""
 
-#: class.WpdiscuzCore.php:2980
+#: class.WpdiscuzCore.php:2989
 msgid "wpDiscuz is not loaded for the following reason."
 msgstr ""
 
-#: class.WpdiscuzCore.php:2982
+#: class.WpdiscuzCore.php:2991
 msgid "The post type doesn't support comments."
 msgstr ""
 
-#: class.WpdiscuzCore.php:2984
+#: class.WpdiscuzCore.php:2993
 msgid "The comments are closed for the post."
 msgstr ""
 
-#: class.WpdiscuzCore.php:2986
+#: class.WpdiscuzCore.php:2995
 msgid ""
 "The post type is not enabled in the \"Display comment form for post types\" "
 "section."
@@ -285,8 +284,7 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#: forms/wpDiscuzForm.php:203
-#: options/options-layouts/html-thread_display.php:280
+#: forms/wpDiscuzForm.php:203 options/options-layouts/html-thread_display.php:280
 #: options/pro-teasers/templates/wpdiscuz-subscription-manager.php:111
 #: options/pro-teasers/templates/wpdiscuz-subscription-manager.php:268
 msgid "Date"
@@ -411,8 +409,7 @@ msgstr ""
 msgid "WebSite URL"
 msgstr ""
 
-#: forms/wpDiscuzForm.php:548
-#: forms/wpdFormAttr/Field/DefaultField/Submit.php:118
+#: forms/wpDiscuzForm.php:548 forms/wpdFormAttr/Field/DefaultField/Submit.php:118
 #: forms/wpdFormAttr/Form.php:1953
 msgid "Post Comment"
 msgstr ""
@@ -471,8 +468,7 @@ msgstr ""
 #: forms/wpdFormAttr/Field/TextField.php:28
 #: forms/wpdFormAttr/Field/UrlField.php:28
 msgid ""
-"Field specific short description or some rule related to inserted "
-"information."
+"Field specific short description or some rule related to inserted information."
 msgstr ""
 
 #: forms/wpdFormAttr/Field/AgreementCheckbox.php:29
@@ -482,8 +478,8 @@ msgstr ""
 
 #: forms/wpdFormAttr/Field/AgreementCheckbox.php:31
 msgid ""
-"You can use HTML tags to add links to website Terms and Privacy Policy "
-"pages. For example: "
+"You can use HTML tags to add links to website Terms and Privacy Policy pages. "
+"For example: "
 msgstr ""
 
 #: forms/wpdFormAttr/Field/AgreementCheckbox.php:41
@@ -699,8 +695,7 @@ msgstr ""
 
 #: forms/wpdFormAttr/Field/DefaultField/Captcha.php:106
 msgid ""
-"The response is no longer valid: either is too old or has been used "
-"previously."
+"The response is no longer valid: either is too old or has been used previously."
 msgstr ""
 
 #: forms/wpdFormAttr/Field/DefaultField/Captcha.php:110
@@ -898,8 +893,8 @@ msgstr ""
 
 #: forms/wpdFormAttr/Form.php:1433
 msgid ""
-"This option hides the entire section of comments. Neither the comment form "
-"nor the comment list will be visible for selected user roles."
+"This option hides the entire section of comments. Neither the comment form nor "
+"the comment list will be visible for selected user roles."
 msgstr ""
 
 #: forms/wpdFormAttr/Form.php:1458
@@ -908,8 +903,8 @@ msgstr ""
 
 #: forms/wpdFormAttr/Form.php:1459
 msgid ""
-"If you disable this option, it'll hide the entire section of comments. "
-"Neither the comment form nor the comment list will be visible for guests."
+"If you disable this option, it'll hide the entire section of comments. Neither "
+"the comment form nor the comment list will be visible for guests."
 msgstr ""
 
 #: forms/wpdFormAttr/Form.php:1478
@@ -956,8 +951,7 @@ msgstr ""
 
 #: forms/wpdFormAttr/Form.php:1651
 msgid ""
-"You can use this form for certain posts/pages specified by comma separated "
-"IDs."
+"You can use this form for certain posts/pages specified by comma separated IDs."
 msgstr ""
 
 #: forms/wpdFormAttr/Form.php:1671
@@ -1260,8 +1254,8 @@ msgstr ""
 
 #: options/class.WpdiscuzAddons.php:57
 msgid ""
-"All 16 addons in one bundle. Save 90% and get Unlimited Site License with "
-"one year premium support."
+"All 16 addons in one bundle. Save 90% and get Unlimited Site License with one "
+"year premium support."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:66
@@ -1296,8 +1290,8 @@ msgstr ""
 
 #: options/class.WpdiscuzAddons.php:111
 msgid ""
-"Extended comment attachment system. Allows to upload images, videos, audios "
-"and other file types."
+"Extended comment attachment system. Allows to upload images, videos, audios and "
+"other file types."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:120
@@ -1314,8 +1308,7 @@ msgstr ""
 
 #: options/class.WpdiscuzAddons.php:138
 msgid ""
-"All in one powerful yet simple admin toolkit to moderate comments on front-"
-"end."
+"All in one powerful yet simple admin toolkit to moderate comments on front-end."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:147
@@ -1326,8 +1319,8 @@ msgstr ""
 
 #: options/class.WpdiscuzAddons.php:156
 msgid ""
-"Adds Invisible reCAPTCHA on all comment forms. Stops spam and bot comments "
-"with reCAPTCHA version 3"
+"Adds Invisible reCAPTCHA on all comment forms. Stops spam and bot comments with "
+"reCAPTCHA version 3"
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:165
@@ -1338,8 +1331,8 @@ msgstr ""
 
 #: options/class.WpdiscuzAddons.php:174
 msgid ""
-"Comment reporting tools. Auto-moderates comments based on number of flags "
-"and dislikes."
+"Comment reporting tools. Auto-moderates comments based on number of flags and "
+"dislikes."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:183
@@ -1350,14 +1343,14 @@ msgstr ""
 
 #: options/class.WpdiscuzAddons.php:192
 msgid ""
-"Allows to create private comment threads. Rich management options in "
-"dashboard by user roles."
+"Allows to create private comment threads. Rich management options in dashboard "
+"by user roles."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:201
 msgid ""
-"Total control over comment subscriptions. Full list, monitor, manage, "
-"filter, unsubscribe, confirm..."
+"Total control over comment subscriptions. Full list, monitor, manage, filter, "
+"unsubscribe, confirm..."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:210
@@ -1374,8 +1367,8 @@ msgstr ""
 
 #: options/class.WpdiscuzAddons.php:228
 msgid ""
-"See comment likers and voters of each comment. Adds user reputation and "
-"badges based on received likes."
+"See comment likers and voters of each comment. Adds user reputation and badges "
+"based on received likes."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:237
@@ -1414,10 +1407,10 @@ msgstr ""
 
 #: options/class.WpdiscuzAddons.php:375
 msgid ""
-"You can create custom comment forms with wpDiscuz. wpDiscuz 4 comes with "
-"custom comment forms and fields. You can create custom comment forms for "
-"each post type, each form can beceated with different form fields, for "
-"eaxample: text, dropdown, rating, checkboxes, etc..."
+"You can create custom comment forms with wpDiscuz. wpDiscuz 4 comes with custom "
+"comment forms and fields. You can create custom comment forms for each post "
+"type, each form can beceated with different form fields, for eaxample: text, "
+"dropdown, rating, checkboxes, etc..."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:380 options/class.WpdiscuzOptions.php:4329
@@ -1425,8 +1418,7 @@ msgid "Emoticons"
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:381
-msgid ""
-"You can add more emotions to your comments using wpDiscuz Emoticons addon."
+msgid "You can add more emotions to your comments using wpDiscuz Emoticons addon."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:386 options/class.WpdiscuzOptions.php:4257
@@ -1435,9 +1427,9 @@ msgstr ""
 
 #: options/class.WpdiscuzAddons.php:387
 msgid ""
-"Increase your income using ad banners. Comment area is the most active "
-"sections for advertising. wpDiscuz Ads Manager addon is designed to help you "
-"add banners and control ads in this section."
+"Increase your income using ad banners. Comment area is the most active sections "
+"for advertising. wpDiscuz Ads Manager addon is designed to help you add banners "
+"and control ads in this section."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:392
@@ -1447,21 +1439,20 @@ msgstr ""
 #: options/class.WpdiscuzAddons.php:393
 msgid ""
 "Using wpDiscuz User &amp; Comment Mentioning addon you can allow commenters "
-"mention comments and users in comment text using #comment-id and @username "
-"tags."
+"mention comments and users in comment text using #comment-id and @username tags."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:399
 msgid ""
-"wpDiscuz Advanced Likers addon displays likers and voters of each comment. "
-"Adds user reputation and badges based on received likes."
+"wpDiscuz Advanced Likers addon displays likers and voters of each comment. Adds "
+"user reputation and badges based on received likes."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:405
 msgid ""
 "Let your commenters help you to determine and remove spam comments. wpDiscuz "
-"Report and Flagging addon comes with comment reporting tools. Automaticaly "
-"auto-moderates comments based on number of flags and dislikes."
+"Report and Flagging addon comes with comment reporting tools. Automaticaly auto-"
+"moderates comments based on number of flags and dislikes."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:410
@@ -1470,11 +1461,10 @@ msgstr ""
 
 #: options/class.WpdiscuzAddons.php:411
 msgid ""
-"In most cases the big part of your visitors are not a native speakers of "
-"your language. Make your comments comprehensible for all visitors using "
-"wpDiscuz Comment Translation addon. It adds smart and intuitive AJAX "
-"'Translate' button with 60 language translation options. Uses free "
-"translation API."
+"In most cases the big part of your visitors are not a native speakers of your "
+"language. Make your comments comprehensible for all visitors using wpDiscuz "
+"Comment Translation addon. It adds smart and intuitive AJAX 'Translate' button "
+"with 60 language translation options. Uses free translation API."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:416 options/class.WpdiscuzOptions.php:4305
@@ -1483,10 +1473,10 @@ msgstr ""
 
 #: options/class.WpdiscuzAddons.php:417
 msgid ""
-"You can let website visitor search in comments. It's always more attractive "
-"to find a comment about something that interest you. Using wpDiscuz Comment "
-"Search addon you'll get a nice, AJAX powered front-end comment search form "
-"above comment list."
+"You can let website visitor search in comments. It's always more attractive to "
+"find a comment about something that interest you. Using wpDiscuz Comment Search "
+"addon you'll get a nice, AJAX powered front-end comment search form above "
+"comment list."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:422
@@ -1522,8 +1512,8 @@ msgstr ""
 
 #: options/class.WpdiscuzAddons.php:441
 msgid ""
-"Advanced spam protection with wpDiscuz Google reCAPTCHA addon. This addon "
-"adds No-CAPTCHA reCAPTCHA on all comment forms. Stops spam and bot comments."
+"Advanced spam protection with wpDiscuz Google reCAPTCHA addon. This addon adds "
+"No-CAPTCHA reCAPTCHA on all comment forms. Stops spam and bot comments."
 msgstr ""
 
 #: options/class.WpdiscuzAddons.php:806 options/class.WpdiscuzAddons.php:816
@@ -1535,9 +1525,9 @@ msgstr ""
 #, php-format
 msgid ""
 "Something is wrong with %s addon license and files. Please activate it using "
-"its license key. If this addon has not been purchased and downloaded from "
-"the official gVectors.com website, it's probably hacked and may lead to lots "
-"of security issues."
+"its license key. If this addon has not been purchased and downloaded from the "
+"official gVectors.com website, it's probably hacked and may lead to lots of "
+"security issues."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:109
@@ -1657,8 +1647,7 @@ msgid "View Replies"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:408 options/class.WpdiscuzOptions.php:534
-#: options/class.WpdiscuzOptions.php:1042
-#: options/class.WpdiscuzOptions.php:1056
+#: options/class.WpdiscuzOptions.php:1042 options/class.WpdiscuzOptions.php:1056
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:592
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:609
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:626
@@ -1669,8 +1658,8 @@ msgstr ""
 msgid ""
 "Hi [SUBSCRIBER_NAME],<br/><br/> new comment has been posted by the "
 "<em><strong>[COMMENT_AUTHOR]</em></strong> on the discussion section you've "
-"been interested in<br/><br/><a href='[COMMENT_URL]'>[COMMENT_URL]</a><br/"
-"><br/>[COMMENT_CONTENT]<br/><br/><a href='[UNSUBSCRIBE_URL]'>Unsubscribe</a>"
+"been interested in<br/><br/><a href='[COMMENT_URL]'>[COMMENT_URL]</a><br/><br/"
+">[COMMENT_CONTENT]<br/><br/><a href='[UNSUBSCRIBE_URL]'>Unsubscribe</a>"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:410 options/class.WpdiscuzOptions.php:412
@@ -1679,13 +1668,12 @@ msgid "New Reply"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:411 options/class.WpdiscuzOptions.php:413
-#: options/class.WpdiscuzOptions.php:1045
-#: options/class.WpdiscuzOptions.php:1047
+#: options/class.WpdiscuzOptions.php:1045 options/class.WpdiscuzOptions.php:1047
 msgid ""
 "Hi [SUBSCRIBER_NAME],<br/><br/> new reply has been posted by the "
 "<em><strong>[COMMENT_AUTHOR]</em></strong> on the discussion section you've "
-"been interested in<br/><br/><a href='[COMMENT_URL]'>[COMMENT_URL]</a><br/"
-"><br/>[COMMENT_CONTENT]<br/><br/><a href='[UNSUBSCRIBE_URL]'>Unsubscribe</a>"
+"been interested in<br/><br/><a href='[COMMENT_URL]'>[COMMENT_URL]</a><br/><br/"
+">[COMMENT_CONTENT]<br/><br/><a href='[UNSUBSCRIBE_URL]'>Unsubscribe</a>"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:414
@@ -1738,11 +1726,11 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:424 options/class.WpdiscuzOptions.php:1049
 msgid ""
-"Hi, <br/> You just subscribed for new comments on our website. This means "
-"you will receive an email when new comments are posted according to "
-"subscription option you've chosen. <br/> To activate, click confirm below. "
-"If you believe this is an error, ignore this message and we'll never bother "
-"you again. <br/><br/><a href='[POST_URL]'>[POST_TITLE]</a><br/><br/><a "
+"Hi, <br/> You just subscribed for new comments on our website. This means you "
+"will receive an email when new comments are posted according to subscription "
+"option you've chosen. <br/> To activate, click confirm below. If you believe "
+"this is an error, ignore this message and we'll never bother you again. <br/"
+"><br/><a href='[POST_URL]'>[POST_TITLE]</a><br/><br/><a "
 "href='[CONFIRM_URL]'>Confirm Your Subscription</a><br/><br/><a "
 "href='[CANCEL_URL]'>Cancel Subscription</a>"
 msgstr ""
@@ -1805,8 +1793,7 @@ msgstr ""
 msgid "second"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:439
-#: options/options-layouts/html-live.php:163
+#: options/class.WpdiscuzOptions.php:439 options/options-layouts/html-live.php:163
 #: options/options-layouts/html-live.php:180
 #: options/pro-teasers/templates/wpdiscuz-online-users.php:99
 #: options/pro-teasers/templates/wpdiscuz-voice-commenting.php:54
@@ -2032,11 +2019,11 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:489
 msgid ""
-"When you login first time using a Social Login button, we collect your "
-"account public profile information shared by Social Login provider, based on "
-"your privacy settings. We also get your email address to automatically "
-"create an account for you in our website. Once your account is created, "
-"you'll be logged-in to this account."
+"When you login first time using a Social Login button, we collect your account "
+"public profile information shared by Social Login provider, based on your "
+"privacy settings. We also get your email address to automatically create an "
+"account for you in our website. Once your account is created, you'll be logged-"
+"in to this account."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:490
@@ -2119,8 +2106,8 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:505
 msgid ""
-"Please use this link to delete all your comments. Please note, that this "
-"action cannot be undone.<br/><br/><a href=\"[DELETE_COMMENTS_URL]\" "
+"Please use this link to delete all your comments. Please note, that this action "
+"cannot be undone.<br/><br/><a href=\"[DELETE_COMMENTS_URL]\" "
 "target=\"_blank\">Delete all my comments</a><br/><br/>"
 msgstr ""
 
@@ -2131,10 +2118,9 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:507
 msgid ""
-"Please use this link to cancel all subscriptions for new comments. Please "
-"note, that this action cannot be undone.<br/><br/><a "
-"href=\"[DELETE_SUBSCRIPTIONS_URL]\" target=\"_blank\">Delete all my "
-"subscriptions</a><br/><br/>"
+"Please use this link to cancel all subscriptions for new comments. Please note, "
+"that this action cannot be undone.<br/><br/><a href=\"[DELETE_SUBSCRIPTIONS_URL]"
+"\" target=\"_blank\">Delete all my subscriptions</a><br/><br/>"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:508
@@ -2144,8 +2130,8 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:509
 msgid ""
-"Please use this link to cancel all follows for new comments. Please note, "
-"that this action cannot be undone.<br/><br/><a href=\"[DELETE_FOLLOWS_URL]\" "
+"Please use this link to cancel all follows for new comments. Please note, that "
+"this action cannot be undone.<br/><br/><a href=\"[DELETE_FOLLOWS_URL]\" "
 "target=\"_blank\">Delete all my follows</a><br/><br/>"
 msgstr ""
 
@@ -2269,20 +2255,19 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:533
 msgid ""
-"Hi, <br/> You just started following a new user. You'll get email "
-"notification once new comment is posted by this user. <br/> Please click on "
-"\"user following confirmation\" link to confirm your request. If you believe "
-"this is an error, ignore this message and we'll never bother you again. <br/"
-"><br/><a href=\"[POST_URL]\">[POST_TITLE]</a><br/><br/><a "
-"href=\"[CONFIRM_URL]\">"
+"Hi, <br/> You just started following a new user. You'll get email notification "
+"once new comment is posted by this user. <br/> Please click on \"user following "
+"confirmation\" link to confirm your request. If you believe this is an error, "
+"ignore this message and we'll never bother you again. <br/><br/><a "
+"href=\"[POST_URL]\">[POST_TITLE]</a><br/><br/><a href=\"[CONFIRM_URL]\">"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:535
 msgid ""
 "Hi [FOLLOWER_NAME],<br/><br/> new comment has been posted by the "
 "<em><strong>[COMMENT_AUTHOR]</em></strong> you are following<br/><br/><a "
-"href=\"[COMMENT_URL]\">[COMMENT_URL]</a><br/><br/>[COMMENT_CONTENT]<br/><br/"
-"><a href=\"[CANCEL_URL]\">"
+"href=\"[COMMENT_URL]\">[COMMENT_URL]</a><br/><br/>[COMMENT_CONTENT]<br/><br/><a "
+"href=\"[CANCEL_URL]\">"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:536 options/class.WpdiscuzOptions.php:1052
@@ -2317,8 +2302,7 @@ msgstr ""
 msgid "Please leave a feedback on this"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:543
-#: utils/deactivation-reason-modal.php:199
+#: options/class.WpdiscuzOptions.php:543 utils/deactivation-reason-modal.php:199
 msgid "Thank you for your feedback!"
 msgstr ""
 
@@ -2525,28 +2509,27 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:1055
 msgid ""
-"Hi, <br/> You just started following a new user. You'll get email "
-"notification once new comment is posted by this user. <br/> Please click on "
-"\"user following confirmation\" link to confirm your request. If you believe "
-"this is an error, ignore this message and we'll never bother you again. <br/"
-"><br/><a href=\"[POST_URL]\">[POST_TITLE]</a><br/><br/><a "
-"href=\"[CONFIRM_URL]\">Confirm Follow</a><br/><br/><a href=\"[CANCEL_URL]"
-"\">Unfollow</a>"
+"Hi, <br/> You just started following a new user. You'll get email notification "
+"once new comment is posted by this user. <br/> Please click on \"user following "
+"confirmation\" link to confirm your request. If you believe this is an error, "
+"ignore this message and we'll never bother you again. <br/><br/><a "
+"href=\"[POST_URL]\">[POST_TITLE]</a><br/><br/><a href=\"[CONFIRM_URL]\">Confirm "
+"Follow</a><br/><br/><a href=\"[CANCEL_URL]\">Unfollow</a>"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:1057
 msgid ""
 "Hi [FOLLOWER_NAME],<br/><br/> new comment has been posted by the "
 "<em><strong>[COMMENT_AUTHOR]</em></strong> you are following<br/><br/><a "
-"href=\"[COMMENT_URL]\">[COMMENT_URL]</a><br/><br/>[COMMENT_CONTENT]<br/><br/"
-"><a href=\"[CANCEL_URL]\">Unfollow</a>"
+"href=\"[COMMENT_URL]\">[COMMENT_URL]</a><br/><br/>[COMMENT_CONTENT]<br/><br/><a "
+"href=\"[CANCEL_URL]\">Unfollow</a>"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:1280
 msgid ""
-"File is empty. Please upload something more substantial. This error could "
-"also be caused by uploads being disabled in your php.ini or by post_max_size "
-"being defined as smaller than upload_max_filesize in php.ini."
+"File is empty. Please upload something more substantial. This error could also "
+"be caused by uploads being disabled in your php.ini or by post_max_size being "
+"defined as smaller than upload_max_filesize in php.ini."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:1281
@@ -2561,8 +2544,7 @@ msgstr ""
 msgid "You do not have sufficient permissions to perform this action"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:1386
-#: options/class.WpdiscuzOptions.php:1661
+#: options/class.WpdiscuzOptions.php:1386 options/class.WpdiscuzOptions.php:1661
 #: options/class.WpdiscuzOptions.php:2090
 msgid "Hacker?"
 msgstr ""
@@ -2583,18 +2565,15 @@ msgstr ""
 msgid "Options Imported Successfully!"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:2061
-#: options/class.WpdiscuzOptions.php:2079
+#: options/class.WpdiscuzOptions.php:2061 options/class.WpdiscuzOptions.php:2079
 msgid "Error occured! File content is empty or data is not valid!"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:2064
-#: options/class.WpdiscuzOptions.php:2082
+#: options/class.WpdiscuzOptions.php:2064 options/class.WpdiscuzOptions.php:2082
 msgid "Error occured! Can not get file content!"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:2067
-#: options/class.WpdiscuzOptions.php:2085
+#: options/class.WpdiscuzOptions.php:2067 options/class.WpdiscuzOptions.php:2085
 msgid "Error occured! Please choose file!"
 msgstr ""
 
@@ -2647,8 +2626,7 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:2171
 msgid ""
-"Please synchronize comment data for the best performance and fastest "
-"experience"
+"Please synchronize comment data for the best performance and fastest experience"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:2174
@@ -2677,9 +2655,9 @@ msgstr ""
 #: options/class.WpdiscuzOptions.php:2795
 msgid ""
 "wpDiscuz uses WordPress functions to keep guest Name, Email and Website "
-"information in cookies. Those are used to fill according fields of comment "
-"form on next commenting time. Set this option value -1 to make it unlimited. "
-"Set this option value 0 to clear those data when user closes browser."
+"information in cookies. Those are used to fill according fields of comment form "
+"on next commenting time. Set this option value -1 to make it unlimited. Set "
+"this option value 0 to clear those data when user closes browser."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:2800
@@ -2693,8 +2671,8 @@ msgstr ""
 #: options/class.WpdiscuzOptions.php:2809
 msgid ""
 "By default, only the comment text field is visible. When you click on the "
-"comment text field it opens all other fields (Name, Email, Website, etc...). "
-"If you want to keep all fields open, please set this option \"expended\"."
+"comment text field it opens all other fields (Name, Email, Website, etc...). If "
+"you want to keep all fields open, please set this option \"expended\"."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:2814
@@ -2708,11 +2686,10 @@ msgstr ""
 #: options/class.WpdiscuzOptions.php:2823
 msgid ""
 "Search engines rank web pages for mobile devices totally different. For the "
-"mobile devices, there are more restrictions for JS and CSS files loading. "
-"This is the main reason why wpDiscuz disables the Rich Editor for mobile "
-"devices by default. It's only enabled for desktop. If you have good cache "
-"and website optimizer plugins you can enable the rich editor for mobile "
-"devices as well."
+"mobile devices, there are more restrictions for JS and CSS files loading. This "
+"is the main reason why wpDiscuz disables the Rich Editor for mobile devices by "
+"default. It's only enabled for desktop. If you have good cache and website "
+"optimizer plugins you can enable the rich editor for mobile devices as well."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:2828
@@ -2721,11 +2698,11 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:2830
 msgid ""
-"Please click on buttons to disable or enable. The enabled buttons are "
-"colored green, the disabled buttons are gray. If you want to disable the "
-"whole formatting toolbar, please click on the [Disable formatting buttons] "
-"button. Options to manage Image Attachment button are located in 'Comment "
-"Content and Media' setting page."
+"Please click on buttons to disable or enable. The enabled buttons are colored "
+"green, the disabled buttons are gray. If you want to disable the whole "
+"formatting toolbar, please click on the [Disable formatting buttons] button. "
+"Options to manage Image Attachment button are located in 'Comment Content and "
+"Media' setting page."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:2835
@@ -2790,9 +2767,9 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:2935
 msgid ""
-"The \"My Content & Settings\" button is located in comment filter panel on "
-"top of all comments, right after the [X Comments] phrase. This button opens "
-"a pop-up window allowing commenters manage their content and settings."
+"The \"My Content & Settings\" button is located in comment filter panel on top "
+"of all comments, right after the [X Comments] phrase. This button opens a pop-"
+"up window allowing commenters manage their content and settings."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:2940
@@ -2803,10 +2780,10 @@ msgstr ""
 #, php-format
 msgid ""
 "By default wpDiscuz adds a link with comment author avatar to the author "
-"profile page, you can disable this link using this option. However in case "
-"you use some plugin with User Profile page, you should keep this option "
-"enabled. wpDiscuz is well integrated with %s, BuddyPress and Ultimate Member "
-"profile builder plugins."
+"profile page, you can disable this link using this option. However in case you "
+"use some plugin with User Profile page, you should keep this option enabled. "
+"wpDiscuz is well integrated with %s, BuddyPress and Ultimate Member profile "
+"builder plugins."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:2947
@@ -2842,12 +2819,11 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:2980
 msgid ""
-"If this option is enabled, all Social Login buttons become not-clickable "
-"until user accept automatic account creation process based on his/her Social "
-"Network Account shared information (email, name). This checkbox and "
-"appropriate information will be displayed when user click on a social login "
-"button, prior to the login process. This extra step is added to comply with "
-"the GDPR"
+"If this option is enabled, all Social Login buttons become not-clickable until "
+"user accept automatic account creation process based on his/her Social Network "
+"Account shared information (email, name). This checkbox and appropriate "
+"information will be displayed when user click on a social login button, prior "
+"to the login process. This extra step is added to comply with the GDPR"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:2980
@@ -3063,22 +3039,22 @@ msgstr ""
 #: options/class.WpdiscuzOptions.php:3333
 msgid ""
 "Aggregate rating schema is a code integrated with post rating HTML. This "
-"enables Google to feature your post ratings and attract customers with it. "
-"When searching the internet, people will see your posts search results with "
-"star ratings. Even though those results are not at the top of search engine "
-"results page, those sites caught people attention first."
+"enables Google to feature your post ratings and attract customers with it. When "
+"searching the internet, people will see your posts search results with star "
+"ratings. Even though those results are not at the top of search engine results "
+"page, those sites caught people attention first."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3334
 #, php-format
 msgid ""
 "Aggregate rating schema is a code integrated with post rating HTML. This "
-"enables Google to feature your post ratings and attract customers with it. "
-"When searching the internet, people will see your posts search results with "
-"star ratings. Even though those results are not at the top of search engine "
-"results page, those sites caught people attention first. If your website "
-"does not sell Products, we do not recommend activating this option. For more "
-"details, please %s."
+"enables Google to feature your post ratings and attract customers with it. When "
+"searching the internet, people will see your posts search results with star "
+"ratings. Even though those results are not at the top of search engine results "
+"page, those sites caught people attention first. If your website does not sell "
+"Products, we do not recommend activating this option. For more details, please "
+"%s."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3339
@@ -3099,11 +3075,10 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3365
 msgid ""
-"Keep your page loading speed high by disabling comments loading. Once the "
-"page loading is complete, this option will initiate AJAX request and load "
-"comments without affecting page loading speed. Also, you can select the "
-"[View Comments] button option to allow visitors load comments manually "
-"whenever they want."
+"Keep your page loading speed high by disabling comments loading. Once the page "
+"loading is complete, this option will initiate AJAX request and load comments "
+"without affecting page loading speed. Also, you can select the [View Comments] "
+"button option to allow visitors load comments manually whenever they want."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3370
@@ -3114,8 +3089,8 @@ msgstr ""
 msgid ""
 "If this option is enabled only parent comments will be displayed. This "
 "increases page load speed and keeps pages light. If visitor wants to read "
-"replies he/she just need to click on [view replies (12)] button located on "
-"all parent comments which have replies."
+"replies he/she just need to click on [view replies (12)] button located on all "
+"parent comments which have replies."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3377
@@ -3133,9 +3108,8 @@ msgstr ""
 #: options/class.WpdiscuzOptions.php:3393
 msgid ""
 "This option enables comment sorting buttons (newest | oldest | most voted). "
-"Sorting buttons are not available for the default comments pagination type "
-"[1][2][3]... It's only active for [Load more] and other AJAX pagination "
-"types."
+"Sorting buttons are not available for the default comments pagination type [1]"
+"[2][3]... It's only active for [Load more] and other AJAX pagination types."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3398
@@ -3159,9 +3133,9 @@ msgstr ""
 #: options/class.WpdiscuzOptions.php:3414
 msgid ""
 "You can manage the number of comments for [Load more] option in Settings > "
-"Discussion page, using \"Break comments into pages with [X] top level "
-"comments per page\" option. To show the default Wordpress comment pagination "
-"you should enable the checkbox on beginning of the same option."
+"Discussion page, using \"Break comments into pages with [X] top level comments "
+"per page\" option. To show the default Wordpress comment pagination you should "
+"enable the checkbox on beginning of the same option."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3419
@@ -3194,8 +3168,8 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3466
 msgid ""
-"Controls whether comment voting is available. Disabling this option hides "
-"the voting controls and blocks vote requests."
+"Controls whether comment voting is available. Disabling this option hides the "
+"voting controls and blocks vote requests."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3471
@@ -3236,8 +3210,8 @@ msgstr ""
 #: options/class.WpdiscuzOptions.php:3508
 msgid ""
 "This option only related to avatars in comment system. For sitewide avatar "
-"control, please use WordPress native avatar settings in Dashboard > Settings "
-"> Discussions admin page."
+"control, please use WordPress native avatar settings in Dashboard > Settings > "
+"Discussions admin page."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3513
@@ -3291,9 +3265,9 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3574
 msgid ""
-"IMPORTANT: In case your theme uses old versions of Font-Awesome lib, you "
-"should not disable this this option. The theme old version doesn't support "
-"new version icons, thus some wpDiscuz icons might be lost."
+"IMPORTANT: In case your theme uses old versions of Font-Awesome lib, you should "
+"not disable this this option. The theme old version doesn't support new version "
+"icons, thus some wpDiscuz icons might be lost."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3579
@@ -3312,9 +3286,9 @@ msgstr ""
 #, php-format
 msgid ""
 "This option allows mentioning users in comments using @nicename method. "
-"Mentioned users will get notification via email if the next option is "
-"enabled. To get an advanced user mentioning features and to be able mention "
-"comments by #CommentID, we recommend the %s addon."
+"Mentioned users will get notification via email if the next option is enabled. "
+"To get an advanced user mentioning features and to be able mention comments by "
+"#CommentID, we recommend the %s addon."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3603
@@ -3338,16 +3312,14 @@ msgid "Subscription types in Subscription Bar drop-down"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3638
-msgid ""
-"Display \"Notify of new replies to this comment\" option in comment form"
+msgid "Display \"Notify of new replies to this comment\" option in comment form"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3640
 msgid ""
 "wpDiscuz is the only comment plugin which allows you to subscribe to certain "
-"comment replies. This option is located above [Post Comment] button in "
-"comment form. You can disable this subscription way by unchecking this "
-"option."
+"comment replies. This option is located above [Post Comment] button in comment "
+"form. You can disable this subscription way by unchecking this option."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3645
@@ -3363,67 +3335,51 @@ msgstr ""
 msgid "Follow users without email confirmation"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:3666
-#: options/class.WpdiscuzOptions.php:3686
-#: options/class.WpdiscuzOptions.php:3706
-#: options/class.WpdiscuzOptions.php:3726
-#: options/class.WpdiscuzOptions.php:3746
-#: options/class.WpdiscuzOptions.php:3766
-#: options/class.WpdiscuzOptions.php:3786
-#: options/class.WpdiscuzOptions.php:3806
+#: options/class.WpdiscuzOptions.php:3666 options/class.WpdiscuzOptions.php:3686
+#: options/class.WpdiscuzOptions.php:3706 options/class.WpdiscuzOptions.php:3726
+#: options/class.WpdiscuzOptions.php:3746 options/class.WpdiscuzOptions.php:3766
+#: options/class.WpdiscuzOptions.php:3786 options/class.WpdiscuzOptions.php:3806
 msgid "Email subject"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:3670
-#: options/class.WpdiscuzOptions.php:3680
+#: options/class.WpdiscuzOptions.php:3670 options/class.WpdiscuzOptions.php:3680
 msgid "Subscription Type: Post new comment"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:3676
-#: options/class.WpdiscuzOptions.php:3696
-#: options/class.WpdiscuzOptions.php:3716
-#: options/class.WpdiscuzOptions.php:3736
-#: options/class.WpdiscuzOptions.php:3756
-#: options/class.WpdiscuzOptions.php:3776
-#: options/class.WpdiscuzOptions.php:3796
-#: options/class.WpdiscuzOptions.php:3816
+#: options/class.WpdiscuzOptions.php:3676 options/class.WpdiscuzOptions.php:3696
+#: options/class.WpdiscuzOptions.php:3716 options/class.WpdiscuzOptions.php:3736
+#: options/class.WpdiscuzOptions.php:3756 options/class.WpdiscuzOptions.php:3776
+#: options/class.WpdiscuzOptions.php:3796 options/class.WpdiscuzOptions.php:3816
 msgid "Email content"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:3690
-#: options/class.WpdiscuzOptions.php:3700
+#: options/class.WpdiscuzOptions.php:3690 options/class.WpdiscuzOptions.php:3700
 msgid "Subscription Type: Subscriber's comments"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:3710
-#: options/class.WpdiscuzOptions.php:3720
+#: options/class.WpdiscuzOptions.php:3710 options/class.WpdiscuzOptions.php:3720
 msgid "Subscription Type: Subscriber's specific comment"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:3730
-#: options/class.WpdiscuzOptions.php:3740
+#: options/class.WpdiscuzOptions.php:3730 options/class.WpdiscuzOptions.php:3740
 msgid "Subscription confirmation"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:3750
-#: options/class.WpdiscuzOptions.php:3760
+#: options/class.WpdiscuzOptions.php:3750 options/class.WpdiscuzOptions.php:3760
 #: options/pro-teasers/templates/wpdiscuz-comment-author-info.php:421
 #: options/pro-teasers/templates/wpdiscuz-comment-author-info.php:424
 msgid "Approved"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:3770
-#: options/class.WpdiscuzOptions.php:3780
+#: options/class.WpdiscuzOptions.php:3770 options/class.WpdiscuzOptions.php:3780
 msgid "A user have been mentioned"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:3790
-#: options/class.WpdiscuzOptions.php:3800
+#: options/class.WpdiscuzOptions.php:3790 options/class.WpdiscuzOptions.php:3800
 msgid "Follow confirmation"
 msgstr ""
 
-#: options/class.WpdiscuzOptions.php:3810
-#: options/class.WpdiscuzOptions.php:3820
+#: options/class.WpdiscuzOptions.php:3810 options/class.WpdiscuzOptions.php:3820
 msgid "Following comment"
 msgstr ""
 
@@ -3470,8 +3426,8 @@ msgstr ""
 #: options/class.WpdiscuzOptions.php:3897
 msgid ""
 "This option allows control commenting activity per user. You can set maximum "
-"number of comments users can leave per post or sitewide. It also allow to "
-"set restriction for comments or for replies only."
+"number of comments users can leave per post or sitewide. It also allow to set "
+"restriction for comments or for replies only."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3904
@@ -3508,9 +3464,9 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3935
 msgid ""
-"This option allows embedding other plugins shortcodes in comment content. "
-"Some plugin shortcodes work very slow, so this may affect your page load "
-"speed if the shortcode provider plugin is not well optimized."
+"This option allows embedding other plugins shortcodes in comment content. Some "
+"plugin shortcodes work very slow, so this may affect your page load speed if "
+"the shortcode provider plugin is not well optimized."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3940
@@ -3547,9 +3503,9 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3977
 msgid ""
-"You can not set this value more than 'upload_max_filesize' and "
-"'post_max_size'. If you want to increase server parameters please contact to "
-"your hosting service support."
+"You can not set this value more than 'upload_max_filesize' and 'post_max_size'. "
+"If you want to increase server parameters please contact to your hosting "
+"service support."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:3982
@@ -3569,8 +3525,8 @@ msgid ""
 "Once image is uploaded, it'll generate thumbnails according to your selected "
 "sizes. When you set up a new WordPress website, the platform gives you three "
 "image sizes to play with: thumbnail, medium, and large (plus the file's "
-"original resolution). You may have other options and sizes which are "
-"registered by current active theme and by other plugins."
+"original resolution). You may have other options and sizes which are registered "
+"by current active theme and by other plugins."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4003
@@ -3579,8 +3535,8 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4005
 msgid ""
-"Thumbnails generation according to your selected sizes will be done later, "
-"via WP Cron which will significantly decrease the upload time of media files!"
+"Thumbnails generation according to your selected sizes will be done later, via "
+"WP Cron which will significantly decrease the upload time of media files!"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4012
@@ -3594,11 +3550,11 @@ msgstr ""
 #: options/class.WpdiscuzOptions.php:4022
 #, php-format
 msgid ""
-"<span>If enabled, the plugin will check when the user last interacted with "
-"the website and automatically determine whether to allow 'live update' "
-"requests.</span><br><br><span>For example:<br><br>The requests of the live "
-"update will be blocked if the user last interacted 31 seconds ago and %s is "
-"set to 1 minute.</span>"
+"<span>If enabled, the plugin will check when the user last interacted with the "
+"website and automatically determine whether to allow 'live update' requests.</"
+"span><br><br><span>For example:<br><br>The requests of the live update will be "
+"blocked if the user last interacted 31 seconds ago and %s is set to 1 minute.</"
+"span>"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4027 options/html-options.php:534
@@ -3608,9 +3564,9 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4029
 msgid ""
-"Comment Bubble is a real-time updating sticky comment icon on your web "
-"pages. It invites people to comment, displays current comments information "
-"and notifies current page viewers about new comments."
+"Comment Bubble is a real-time updating sticky comment icon on your web pages. "
+"It invites people to comment, displays current comments information and "
+"notifies current page viewers about new comments."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4034
@@ -3627,9 +3583,9 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4050
 msgid ""
-"If the Bubble live update is enabled, it shows new comments excerpts as a "
-"pop-up information to article reads in real-time. This keeps website "
-"visitors up to date and engages them join to the discussion."
+"If the Bubble live update is enabled, it shows new comments excerpts as a pop-"
+"up information to article reads in real-time. This keeps website visitors up to "
+"date and engages them join to the discussion."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4055
@@ -3654,11 +3610,11 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4071
 msgid ""
-"wpDiscuz live update is very light and doesn't overload your server. However "
-"we recommend to monitor your server resources if you're on a Shared hosting "
-"plan. There are some very weak hosting plans which may not be able to "
-"perform very frequently live update requests. If you found some issue you "
-"can set the option below 1 minute or more."
+"wpDiscuz live update is very light and doesn't overload your server. However we "
+"recommend to monitor your server resources if you're on a Shared hosting plan. "
+"There are some very weak hosting plans which may not be able to perform very "
+"frequently live update requests. If you found some issue you can set the option "
+"below 1 minute or more."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4076
@@ -3690,13 +3646,13 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4109
 msgid ""
-"Once a question is added in article editor (backend), readers will see a "
-"small comment icon (call to leave a feedback) next to the text part you've "
-"selected for your question on article (front-end). This icon calls people to "
-"leave a feedback, using the type you've selected in this option. For "
-"example, if you've chosen the \"Blink\" option, once reader scrolled  and "
-"reached to the article text with question, it animates with comment button "
-"size and color changes attracting readers attention."
+"Once a question is added in article editor (backend), readers will see a small "
+"comment icon (call to leave a feedback) next to the text part you've selected "
+"for your question on article (front-end). This icon calls people to leave a "
+"feedback, using the type you've selected in this option. For example, if you've "
+"chosen the \"Blink\" option, once reader scrolled  and reached to the article "
+"text with question, it animates with comment button size and color changes "
+"attracting readers attention."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4116
@@ -3746,8 +3702,8 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4168
 msgid ""
-"wpDiscuz shows Human Readable date format. If you check this option it'll "
-"show the date/time format set in WordPress General Settings."
+"wpDiscuz shows Human Readable date format. If you check this option it'll show "
+"the date/time format set in WordPress General Settings."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4173
@@ -3756,11 +3712,11 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4175
 msgid ""
-"By default, comment date is displayed with the human readable format, such "
-"as [X days ago]. For some languages, you may need to change the sequence of "
-"words in this date. This option provides shordcodes for each word allowing "
-"you manage the order. [number] is the 'X', [time_unit] is the 'days', "
-"[adjective] is the 'ago'."
+"By default, comment date is displayed with the human readable format, such as "
+"[X days ago]. For some languages, you may need to change the sequence of words "
+"in this date. This option provides shordcodes for each word allowing you manage "
+"the order. [number] is the 'X', [time_unit] is the 'days', [adjective] is the "
+"'ago'."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4180
@@ -3769,26 +3725,25 @@ msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4182
 msgid ""
-"wpDiscuz phrase system allows you to translate all front-end phrases. "
-"However if you have a multi-language website it'll not allow you to add more "
-"than one language translation. The only way to get it is the plugin "
-"translation files (.PO / .MO). If wpDiscuz has the languages you need you "
-"should check this option to disable phrase system and it'll automatically "
-"translate all phrases based on language files according to current language."
+"wpDiscuz phrase system allows you to translate all front-end phrases. However "
+"if you have a multi-language website it'll not allow you to add more than one "
+"language translation. The only way to get it is the plugin translation files "
+"(.PO / .MO). If wpDiscuz has the languages you need you should check this "
+"option to disable phrase system and it'll automatically translate all phrases "
+"based on language files according to current language."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4187
 msgid ""
-"Help wpDiscuz to grow allowing people to recognize which comment plugin you "
-"use"
+"Help wpDiscuz to grow allowing people to recognize which comment plugin you use"
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4189
 msgid ""
-"Please check this option on to help wpDiscuz get more popularity as your "
-"thank to the hard work we do for you totally free. This option adds a very "
-"small (16x16px) icon under the comment section which will allow your site "
-"visitors recognize the name of comment solution you use."
+"Please check this option on to help wpDiscuz get more popularity as your thank "
+"to the hard work we do for you totally free. This option adds a very small "
+"(16x16px) icon under the comment section which will allow your site visitors "
+"recognize the name of comment solution you use."
 msgstr ""
 
 #: options/class.WpdiscuzOptions.php:4194
@@ -3891,12 +3846,11 @@ msgstr ""
 #: options/html-addons.php:30
 msgid ""
 "All wpDiscuz addons are being developed by wpDiscuz developers at gVectors "
-"Team. These addons help us to keep top level development of the free "
-"wpDiscuz plugin. All essential and even dozens of extra-cool features are "
-"already available for free in the core wpDiscuz plugin. There are not any "
-"limits, any pro and paid versions of wpDiscuz. We have another dozens of "
-"awesome features in our to-do list which will be added for free in the "
-"future releases."
+"Team. These addons help us to keep top level development of the free wpDiscuz "
+"plugin. All essential and even dozens of extra-cool features are already "
+"available for free in the core wpDiscuz plugin. There are not any limits, any "
+"pro and paid versions of wpDiscuz. We have another dozens of awesome features "
+"in our to-do list which will be added for free in the future releases."
 msgstr ""
 
 #: options/html-addons.php:33
@@ -3953,8 +3907,8 @@ msgstr ""
 
 #: options/html-dashboard.php:18
 msgid ""
-"It's totally improved with brand new innovative features bringing live to "
-"your website and discussions."
+"It's totally improved with brand new innovative features bringing live to your "
+"website and discussions."
 msgstr ""
 
 #: options/html-dashboard.php:30
@@ -3995,20 +3949,19 @@ msgstr ""
 
 #: options/html-dashboard.php:56
 msgid ""
-"Once a question is added in article editor (backend), on article (front-"
-"end), readers will see a small comment icon next to the text part you've "
-"selected. This feature engages post readers inviting them comment and leave "
-"a feedback without scrolling down and using the standard comment form. Thus "
-"they leave reply and react to post content or questions during the reading "
-"process."
+"Once a question is added in article editor (backend), on article (front-end), "
+"readers will see a small comment icon next to the text part you've selected. "
+"This feature engages post readers inviting them comment and leave a feedback "
+"without scrolling down and using the standard comment form. Thus they leave "
+"reply and react to post content or questions during the reading process."
 msgstr ""
 
 #: options/html-dashboard.php:57
 msgid ""
 "The number of already left feedbacks will be displayed next to the feedback "
-"icon allowing people click and read other's feedbacks in the same place. "
-"Also, those feedbacks will be displayed with other standard comments in "
-"article comment section below."
+"icon allowing people click and read other's feedbacks in the same place. Also, "
+"those feedbacks will be displayed with other standard comments in article "
+"comment section below."
 msgstr ""
 
 #: options/html-dashboard.php:63
@@ -4017,11 +3970,11 @@ msgstr ""
 
 #: options/html-dashboard.php:64
 msgid ""
-" In wpDiscuz 7 the real-time commenting becomes more live and attractive. "
-"It's based on REST API and doesn't overload your server. A specific sticky "
-"comment icon on your web pages, called &laquo;Bubble&raquo; keeps article "
-"readers and commenters up to date. It can display new comments as pop-up "
-"notification or as number in an orange circle."
+" In wpDiscuz 7 the real-time commenting becomes more live and attractive. It's "
+"based on REST API and doesn't overload your server. A specific sticky comment "
+"icon on your web pages, called &laquo;Bubble&raquo; keeps article readers and "
+"commenters up to date. It can display new comments as pop-up notification or as "
+"number in an orange circle."
 msgstr ""
 
 #: options/html-dashboard.php:68
@@ -4029,19 +3982,19 @@ msgid ""
 "Once new comment is posted, Bubble shows pop-up message with the new comment "
 "excerpt as it's shown on screenshot. The small &laquo;Reply&raquo; button "
 "allows to reply that comment immediately or readers can click on the pop-up "
-"notification and jump to that comment thread below the article. Just make "
-"sure the Bubble Live Update is enabled in wpDiscuz > Settings > Live "
-"Commenting and Notifications options."
+"notification and jump to that comment thread below the article. Just make sure "
+"the Bubble Live Update is enabled in wpDiscuz > Settings > Live Commenting and "
+"Notifications options."
 msgstr ""
 
 #: options/html-dashboard.php:71
 msgid ""
-"If there is no new comments while visitor read the article, in most cases "
-"they don't even think about leaving some comment. The Bubble helps here too, "
-"it calls article readers to join to the discussion displaying them invite "
-"message. This message attracting readers attention and allows them fast and "
-"easy jump to comment area. Once page is loaded and visitor has read some "
-"content, it reminds about comments and calls to leave a reply."
+"If there is no new comments while visitor read the article, in most cases they "
+"don't even think about leaving some comment. The Bubble helps here too, it "
+"calls article readers to join to the discussion displaying them invite message. "
+"This message attracting readers attention and allows them fast and easy jump to "
+"comment area. Once page is loaded and visitor has read some content, it reminds "
+"about comments and calls to leave a reply."
 msgstr ""
 
 #: options/html-dashboard.php:78
@@ -4051,8 +4004,8 @@ msgid ""
 "attractive, modern and clean layouts are ready to use. You can choose your "
 "proffered layout in wpDiscuz > Forms > Edit Comment Forms screen. Once the "
 "layout is changed, don't forget to delete all caches. Comment layouts are "
-"called simply &laquo;Layout #1&raquo;, &laquo;Layout #2&raquo;, "
-"&laquo;Layout #3&raquo;."
+"called simply &laquo;Layout #1&raquo;, &laquo;Layout #2&raquo;, &laquo;Layout "
+"#3&raquo;."
 msgstr ""
 
 #: options/html-dashboard.php:86
@@ -4071,27 +4024,26 @@ msgstr ""
 msgid ""
 "The &laquo;Layout #1&raquo; is the simplest and cleanest layout. The "
 "&laquo;Layout #2&raquo; is designed for narrow comment sections. It displays "
-"comment content in wider area. The &laquo;Layout #3&raquo; layout is "
-"designed to accent comment thread hierarchy by colored vertical lines and "
-"indents."
+"comment content in wider area. The &laquo;Layout #3&raquo; layout is designed "
+"to accent comment thread hierarchy by colored vertical lines and indents."
 msgstr ""
 
 #: options/html-dashboard.php:118
 msgid ""
 "wpDiscuz comes with built-in social login and share buttons. It includes "
-"Facebook, X, Google, Disqus, WordPress.org, VK and OK Social Networks. You "
-"can enable those by managing API Keys in wpDiscuz > Settings > Social Login "
-"and Share options."
+"Facebook, X, Google, Disqus, WordPress.org, VK and OK Social Networks. You can "
+"enable those by managing API Keys in wpDiscuz > Settings > Social Login and "
+"Share options."
 msgstr ""
 
 #: options/html-dashboard.php:131
 msgid ""
 "Before, you had to create a Rating field in comment form to allow users rate "
-"article while they post a comment, there was no way to rate without "
-"commenting. Now you can allow users rate your articles without leavening a "
-"comment. wpDiscuz 7 has a built-in Post Rating system which is not based on "
-"comment form custom fields. You can see that on top of comment section like "
-"the left one on the screenshot below:"
+"article while they post a comment, there was no way to rate without commenting. "
+"Now you can allow users rate your articles without leavening a comment. "
+"wpDiscuz 7 has a built-in Post Rating system which is not based on comment form "
+"custom fields. You can see that on top of comment section like the left one on "
+"the screenshot below:"
 msgstr ""
 
 #: options/html-dashboard.php:146
@@ -4227,8 +4179,7 @@ msgstr ""
 
 #: options/html-dashboard.php:349
 msgid ""
-"We'd really appreciate if you could help translating wpDiscuz to your "
-"language."
+"We'd really appreciate if you could help translating wpDiscuz to your language."
 msgstr ""
 
 #: options/html-dashboard.php:351
@@ -4243,8 +4194,8 @@ msgstr ""
 
 #: options/html-dashboard.php:362
 msgid ""
-"We love your reviews. This is the best way to say thank you to developers "
-"and support team."
+"We love your reviews. This is the best way to say thank you to developers and "
+"support team."
 msgstr ""
 
 #. Plugin Name of the plugin/theme
@@ -4287,12 +4238,11 @@ msgstr ""
 
 #: options/html-options.php:362
 msgid ""
-"Your customized wpDiscuz template files are no longer compatible with "
-"wpDiscuz 7.  This is a doable major version update (from 5.x to 7.x) with "
-"totally redesigned comment system and template files. You can do the same "
-"customization on the new wpDiscuz 7 template files with the same upgrade-"
-"safe way in case the new comment layouts don't fit your needs. Please find "
-"those below."
+"Your customized wpDiscuz template files are no longer compatible with wpDiscuz "
+"7.  This is a doable major version update (from 5.x to 7.x) with totally "
+"redesigned comment system and template files. You can do the same customization "
+"on the new wpDiscuz 7 template files with the same upgrade-safe way in case the "
+"new comment layouts don't fit your needs. Please find those below."
 msgstr ""
 
 #: options/html-options.php:366 options/html-options.php:394
@@ -4308,9 +4258,9 @@ msgstr ""
 
 #: options/html-options.php:368
 msgid ""
-"Use FTP client or hosting service cPanel > File Manager tool. WordPress "
-"theme folders are located in /wp-content/themes/ directory. The active theme "
-"folder can be detected by name."
+"Use FTP client or hosting service cPanel > File Manager tool. WordPress theme "
+"folders are located in /wp-content/themes/ directory. The active theme folder "
+"can be detected by name."
 msgstr ""
 
 #: options/html-options.php:373 options/html-options.php:428
@@ -4323,25 +4273,24 @@ msgstr ""
 
 #: options/html-options.php:390
 msgid ""
-"All old versions of addons are not compatible with wpDiscuz 7, because of "
-"new comment layouts and template functions. In order to avoid errors "
-"wpDiscuz deactivates those during the update process."
+"All old versions of addons are not compatible with wpDiscuz 7, because of new "
+"comment layouts and template functions. In order to avoid errors wpDiscuz "
+"deactivates those during the update process."
 msgstr ""
 
 #: options/html-options.php:395
 msgid ""
-"Please update wpDiscuz addons in Dashboard > Plugins admin page, then "
-"activate those back."
+"Please update wpDiscuz addons in Dashboard > Plugins admin page, then activate "
+"those back."
 msgstr ""
 
 #: options/html-options.php:396
 msgid ""
 "Prior to the wpDiscuz 7 release, we've released new versions of all wpDiscuz "
-"addons. If you've already using the latest versions, just activate those "
-"back. If your license key is expired and you cannot update, please renew "
-"those addons at gVectors Store with 30% discount applied automatically at "
-"checkout page. Just make sure you're logged-in in the store with your "
-"customer account."
+"addons. If you've already using the latest versions, just activate those back. "
+"If your license key is expired and you cannot update, please renew those addons "
+"at gVectors Store with 30% discount applied automatically at checkout page. "
+"Just make sure you're logged-in in the store with your customer account."
 msgstr ""
 
 #: options/html-options.php:401
@@ -4354,8 +4303,8 @@ msgstr ""
 
 #: options/html-options.php:417
 msgid ""
-"Jetpack Comments doesn't allow wpDiscuz comment form to be loaded on your "
-"posts and pages. It overwrites wpDiscuz Comment form."
+"Jetpack Comments doesn't allow wpDiscuz comment form to be loaded on your posts "
+"and pages. It overwrites wpDiscuz Comment form."
 msgstr ""
 
 #: options/html-options.php:422
@@ -4364,9 +4313,9 @@ msgstr ""
 
 #: options/html-options.php:423
 msgid ""
-"Use the \"Deactivate\" button located next to the \"Learn More\" button. "
-"Just click on this button and Jetpack Comments will be deactivated. Once "
-"it's disabled, please delete all caches."
+"Use the \"Deactivate\" button located next to the \"Learn More\" button. Just "
+"click on this button and Jetpack Comments will be deactivated. Once it's "
+"disabled, please delete all caches."
 msgstr ""
 
 #: options/html-options.php:440
@@ -4375,13 +4324,12 @@ msgstr ""
 
 #: options/html-options.php:442
 msgid ""
-"All problems displayed above have fixing tips in the same boxes. If, for "
-"some reason you can't solve those problems, we're ready to help you and fix "
-"those as soon as possible. Please open a support topic at gVectors support "
-"forum or contact as via support@gvectors.com email address. Our support team "
-"works from 6am till 6pm in GMT+0 timezone. Please be patient when you open a "
-"new support topic or when contacting us via email. We'll get back to you "
-"within 3-12 hours."
+"All problems displayed above have fixing tips in the same boxes. If, for some "
+"reason you can't solve those problems, we're ready to help you and fix those as "
+"soon as possible. Please open a support topic at gVectors support forum or "
+"contact as via support@gvectors.com email address. Our support team works from "
+"6am till 6pm in GMT+0 timezone. Please be patient when you open a new support "
+"topic or when contacting us via email. We'll get back to you within 3-12 hours."
 msgstr ""
 
 #: options/html-options.php:446
@@ -4390,13 +4338,12 @@ msgstr ""
 
 #: options/html-options.php:448
 msgid ""
-"To downgrade wpDiscuz, you should deactivate and delete wpDiscuz 7 plugin. "
-"Then download the previous 5.3.2 version ZIP file from wpDiscuz plugin page "
-"(use dropdown menu under statistic graphics). And install the ZIP file in "
-"Dashboard > Plugins > Add Plugin admin page. The downgrading is only "
-"recommended to gain a time to do template customizations or wait for help "
-"from our support team. Once the issues are resolved, you should update to "
-"latest wpDiscuz version."
+"To downgrade wpDiscuz, you should deactivate and delete wpDiscuz 7 plugin. Then "
+"download the previous 5.3.2 version ZIP file from wpDiscuz plugin page (use "
+"dropdown menu under statistic graphics). And install the ZIP file in Dashboard "
+"> Plugins > Add Plugin admin page. The downgrading is only recommended to gain "
+"a time to do template customizations or wait for help from our support team. "
+"Once the issues are resolved, you should update to latest wpDiscuz version."
 msgstr ""
 
 #: options/html-options.php:456
@@ -4453,8 +4400,8 @@ msgstr ""
 
 #: options/html-options.php:541
 msgid ""
-"The Bubble is also designed to invite article readers to comment. It "
-"displays invite message allowing them fast and easy jump to comment area."
+"The Bubble is also designed to invite article readers to comment. It displays "
+"invite message allowing them fast and easy jump to comment area."
 msgstr ""
 
 #: options/html-options.php:554 options/html-options.php:571
@@ -4519,8 +4466,8 @@ msgstr ""
 #: options/html-options.php:645
 msgid ""
 "Select a part of text, add inline commenting form in post content using the "
-"green &laquo;Comment&raquo; button on post editor toolbar. Once it's added "
-"in article editor (backend), on article (front-end) readers will see a small "
+"green &laquo;Comment&raquo; button on post editor toolbar. Once it's added in "
+"article editor (backend), on article (front-end) readers will see a small "
 "comment icon next to the text part you've selected."
 msgstr ""
 
@@ -4535,11 +4482,10 @@ msgstr ""
 #: options/html-options.php:679
 msgid ""
 "Before, you had to create a Rating field in comment form to allow users rate "
-"article while they post a comment, there was no way to rate without "
-"commenting. Now you can allow users rate your articles without leaving a "
-"comment. wpDiscuz 7 has a built-in Article Rating system which is not based "
-"on comment form custom fields and appears on top of comment section, under "
-"the article content."
+"article while they post a comment, there was no way to rate without commenting. "
+"Now you can allow users rate your articles without leaving a comment. wpDiscuz "
+"7 has a built-in Article Rating system which is not based on comment form "
+"custom fields and appears on top of comment section, under the article content."
 msgstr ""
 
 #: options/html-options.php:696
@@ -4621,8 +4567,7 @@ msgstr ""
 msgid "Follow"
 msgstr ""
 
-#: options/html-phrases.php:28
-#: options/phrases-layouts/phrases-social-login.php:7
+#: options/html-phrases.php:28 options/phrases-layouts/phrases-social-login.php:7
 msgid "Social Login"
 msgstr ""
 
@@ -4705,10 +4650,9 @@ msgstr ""
 #: options/options-layouts/html-form.php:12
 #, php-format
 msgid ""
-"wpDiscuz allows you to customize comment form layout and fields. You can "
-"create as much comment forms as you want and attach those to certain post "
-"type or page. Please navigate to %s page to manage comment form specific "
-"settings."
+"wpDiscuz allows you to customize comment form layout and fields. You can create "
+"as much comment forms as you want and attach those to certain post type or "
+"page. Please navigate to %s page to manage comment form specific settings."
 msgstr ""
 
 #: options/options-layouts/html-form.php:12
@@ -4797,16 +4741,16 @@ msgstr ""
 
 #: options/options-layouts/html-inline.php:12
 msgid ""
-"Article Inline Feedback feature is an interactive article reading option "
-"with author's questions and readers feedback (comments). Now article authors "
-"can add some questions for readers on certain part of article content and "
-"ask for feedback while visitors read it."
+"Article Inline Feedback feature is an interactive article reading option with "
+"author's questions and readers feedback (comments). Now article authors can add "
+"some questions for readers on certain part of article content and ask for "
+"feedback while visitors read it."
 msgstr ""
 
 #: options/options-layouts/html-inline.php:13
 msgid ""
-"You can add Inline Feedback button in post content using "
-"&laquo;Comment&raquo; button on post editor toolbar."
+"You can add Inline Feedback button in post content using &laquo;Comment&raquo; "
+"button on post editor toolbar."
 msgstr ""
 
 #: options/options-layouts/html-inline.php:22
@@ -4829,12 +4773,12 @@ msgstr ""
 #, php-format
 msgid ""
 "User Labels are small rectangles with specific background colors indicating "
-"comment author role, such as Guest, Member, Author, Admin, etc... These "
-"labels can be enabled and disabled for certain user role. Also you can "
-"change label colors using according options below.<br> Besides labels you "
-"can enable User Reputation, Badges and Ranks based on user activity, using "
-"%s addon. This addon integrates wpDiscuz comment system with an adaptive "
-"user points management plugin %s."
+"comment author role, such as Guest, Member, Author, Admin, etc... These labels "
+"can be enabled and disabled for certain user role. Also you can change label "
+"colors using according options below.<br> Besides labels you can enable User "
+"Reputation, Badges and Ranks based on user activity, using %s addon. This addon "
+"integrates wpDiscuz comment system with an adaptive user points management "
+"plugin %s."
 msgstr ""
 
 #: options/options-layouts/html-labels.php:61
@@ -4854,17 +4798,17 @@ msgstr ""
 
 #: options/options-layouts/html-live.php:12
 msgid ""
-"In wpDiscuz 7 the real-time commenting becomes more live and attractive. "
-"It's based on REST API and doesn't overload your server. A specific sticky "
-"comment icon on your web pages, called &laquo;Bubble&raquo; keeps article "
-"readers and commenters up to date. It displays new comments as pop-up "
-"information or as a number in an orange circle."
+"In wpDiscuz 7 the real-time commenting becomes more live and attractive. It's "
+"based on REST API and doesn't overload your server. A specific sticky comment "
+"icon on your web pages, called &laquo;Bubble&raquo; keeps article readers and "
+"commenters up to date. It displays new comments as pop-up information or as a "
+"number in an orange circle."
 msgstr ""
 
 #: options/options-layouts/html-live.php:13
 msgid ""
-"This Bubble is also designed to invite article readers to comment. It "
-"displays invite message allowing them fast and easy jump to comment area."
+"This Bubble is also designed to invite article readers to comment. It displays "
+"invite message allowing them fast and easy jump to comment area."
 msgstr ""
 
 #: options/options-layouts/html-live.php:14
@@ -4893,13 +4837,12 @@ msgstr ""
 #: options/options-layouts/html-login.php:12
 #, php-format
 msgid ""
-"Here you can manage commenters authorization and data control related "
-"settings. wpDiscuz is focused on user engagement and community building "
-"ideas, therefore it's integrated with community builder plugins like wpForo "
-"Forum, BuddyPress, etc... With these plugins comment authors are linked to "
-"their profile pages. In case you want to display commenters profile and "
-"activity information directly on comment list, please be sure to check out "
-"the %s addon."
+"Here you can manage commenters authorization and data control related settings. "
+"wpDiscuz is focused on user engagement and community building ideas, therefore "
+"it's integrated with community builder plugins like wpForo Forum, BuddyPress, "
+"etc... With these plugins comment authors are linked to their profile pages. In "
+"case you want to display commenters profile and activity information directly "
+"on comment list, please be sure to check out the %s addon."
 msgstr ""
 
 #: options/options-layouts/html-login.php:92
@@ -4922,13 +4865,13 @@ msgstr ""
 #, php-format
 msgid ""
 "WordPress has already all necessary tools to moderate commends. You can "
-"approve, unapprove, mark as spam, delete and do other things with comments "
-"in WordPress Dashboard > Comments admin page. <br><br>On front-end you can "
-"only edit, close and stick comments. In case you want to have all moderation "
-"options on front-end, we recommend checkout %s addon. Besides the comment "
-"editing, closing and sticking options, here you can limit users commenting "
-"activity. You can set max number of comments per user per post or sitewide, "
-"allow them only comment or only reply."
+"approve, unapprove, mark as spam, delete and do other things with comments in "
+"WordPress Dashboard > Comments admin page. <br><br>On front-end you can only "
+"edit, close and stick comments. In case you want to have all moderation options "
+"on front-end, we recommend checkout %s addon. Besides the comment editing, "
+"closing and sticking options, here you can limit users commenting activity. You "
+"can set max number of comments per user per post or sitewide, allow them only "
+"comment or only reply."
 msgstr ""
 
 #: options/options-layouts/html-moderation.php:31
@@ -4970,8 +4913,7 @@ msgstr ""
 msgid ""
 "You have two ways to add Post Rating for your blog posts and articles. The "
 "first, comment independent type is enabled by default and appears on top of "
-"comment section. It allows people rate your articles without leaving "
-"comments. "
+"comment section. It allows people rate your articles without leaving comments. "
 msgstr ""
 
 #: options/options-layouts/html-rating.php:12
@@ -4979,9 +4921,9 @@ msgstr ""
 msgid ""
 "The second type, is the old, comment depended way. You should create a "
 "\"Rating\" custom field in comment form allowing people to rate while they "
-"leave a comment. If you've already configured the second type (Rating "
-"comment field) in comment form, the first type will be automatically "
-"disabled. Both types of ratings can be managed in %s"
+"leave a comment. If you've already configured the second type (Rating comment "
+"field) in comment form, the first type will be automatically disabled. Both "
+"types of ratings can be managed in %s"
 msgstr ""
 
 #: options/options-layouts/html-rating.php:12
@@ -5020,8 +4962,8 @@ msgstr ""
 #: options/options-layouts/html-recaptcha.php:12
 #, php-format
 msgid ""
-"Please %s with Google to obtain the Site Key and Secret Key for %s. Then "
-"insert those keys in according fields below."
+"Please %s with Google to obtain the Site Key and Secret Key for %s. Then insert "
+"those keys in according fields below."
 msgstr ""
 
 #: options/options-layouts/html-recaptcha.php:12
@@ -5081,18 +5023,18 @@ msgstr ""
 #: options/options-layouts/html-social.php:12
 msgid ""
 "wpDiscuz comes with built-in social login and share buttons. It includes "
-"Facebook, X, Google, Disqus, WordPress.com, VK and OK Social Networks. Here "
-"you can configure App IDs and Keys to enable those. Once IDs and Keys are "
+"Facebook, X, Google, Disqus, WordPress.com, VK and OK Social Networks. Here you "
+"can configure App IDs and Keys to enable those. Once IDs and Keys are "
 "configured you'll see social login buttons on top of the main comment form. "
-"Social Login buttons are only available for guests, so make sure you're "
-"logged-out before checking those."
+"Social Login buttons are only available for guests, so make sure you're logged-"
+"out before checking those."
 msgstr ""
 
 #: options/options-layouts/html-social.php:26
 msgid ""
-"To use social login, you must enable the 'Anyone can register' option. "
-"Please navigate to Settings -> General in your dashboard. Scroll down until "
-"you see the option that reads Membership. Tick the Anyone can register box."
+"To use social login, you must enable the 'Anyone can register' option. Please "
+"navigate to Settings -> General in your dashboard. Scroll down until you see "
+"the option that reads Membership. Tick the Anyone can register box."
 msgstr ""
 
 #: options/options-layouts/html-social.php:139
@@ -5133,8 +5075,8 @@ msgstr ""
 
 #: options/options-layouts/html-social.php:225
 msgid ""
-"To start using X Login Button you should get Consumer Key and Secret for "
-"your website. Please follow to this"
+"To start using X Login Button you should get Consumer Key and Secret for your "
+"website. Please follow to this"
 msgstr ""
 
 #: options/options-layouts/html-social.php:228
@@ -5151,8 +5093,8 @@ msgstr ""
 
 #: options/options-layouts/html-social.php:311
 msgid ""
-"To start using Google Login Button you should get Client ID and  Client "
-"Secret for your website. Please follow to this"
+"To start using Google Login Button you should get Client ID and  Client Secret "
+"for your website. Please follow to this"
 msgstr ""
 
 #: options/options-layouts/html-social.php:314
@@ -5173,8 +5115,8 @@ msgstr ""
 
 #: options/options-layouts/html-social.php:378
 msgid ""
-"To start using Telegram Login Button you should get Telegram API Token for "
-"your website. Please follow to this"
+"To start using Telegram Login Button you should get Telegram API Token for your "
+"website. Please follow to this"
 msgstr ""
 
 #: options/options-layouts/html-social.php:381
@@ -5214,8 +5156,8 @@ msgstr ""
 
 #: options/options-layouts/html-social.php:493
 msgid ""
-"To start using Wordpress.com Login Button you should get Client ID and "
-"Client Secret. Please follow to this "
+"To start using Wordpress.com Login Button you should get Client ID and Client "
+"Secret. Please follow to this "
 msgstr ""
 
 #: options/options-layouts/html-social.php:560
@@ -5236,8 +5178,8 @@ msgstr ""
 
 #: options/options-layouts/html-social.php:739
 msgid ""
-"To start using Yandex Login Button you should get Client ID and Client "
-"Secret. Please follow to this "
+"To start using Yandex Login Button you should get Client ID and Client Secret. "
+"Please follow to this "
 msgstr ""
 
 #: options/options-layouts/html-social.php:771
@@ -5268,8 +5210,8 @@ msgstr ""
 
 #: options/options-layouts/html-social.php:918
 msgid ""
-"To start using Weibo Login Button you should get App Key and App Secret. "
-"Please follow to this "
+"To start using Weibo Login Button you should get App Key and App Secret. Please "
+"follow to this "
 msgstr ""
 
 #: options/options-layouts/html-social.php:950
@@ -5278,27 +5220,26 @@ msgstr ""
 
 #: options/options-layouts/html-social.php:983
 msgid ""
-"To start using Tencent QQ Login Button you should get AppID and AppKey. "
-"Please follow to this "
+"To start using Tencent QQ Login Button you should get AppID and AppKey. Please "
+"follow to this "
 msgstr ""
 
 #: options/options-layouts/html-social.php:1048
 msgid ""
-"To start using Baidu Login Button you should get Client Id and Client "
-"Secret. Please follow to this "
+"To start using Baidu Login Button you should get Client Id and Client Secret. "
+"Please follow to this "
 msgstr ""
 
 #: options/options-layouts/html-subscription.php:12
 #, php-format
 msgid ""
-"wpDiscuz allows users to get all kind of news from your website comment "
-"system, such as new comments, new replies, double opt-in subscription, user "
-"mentioning, user following and new comments by followed users. You can "
-"manage all those options here. All those options are based on email "
-"notifications. You can manage email templates in wpDiscuz > Phrases > Email "
-"Tab. <br>In wpDiscuz > Dashboard page, you can find a quick overview of user "
-"subscriptions. For an advanced subscriptions management tool, please "
-"checkout %s addon."
+"wpDiscuz allows users to get all kind of news from your website comment system, "
+"such as new comments, new replies, double opt-in subscription, user mentioning, "
+"user following and new comments by followed users. You can manage all those "
+"options here. All those options are based on email notifications. You can "
+"manage email templates in wpDiscuz > Phrases > Email Tab. <br>In wpDiscuz > "
+"Dashboard page, you can find a quick overview of user subscriptions. For an "
+"advanced subscriptions management tool, please checkout %s addon."
 msgstr ""
 
 #: options/options-layouts/html-subscription.php:134
@@ -5410,9 +5351,9 @@ msgstr ""
 msgid ""
 "Here you can find all necessary options to control comment threads loading, "
 "displaying and sorting functions. Using \"Comment List Loading Type\", "
-"\"Comments Pagination Type\" and \"Display only parent comments\" options, "
-"you can get the highest page loading speed.  Also you can manage comment "
-"thread filtering buttons."
+"\"Comments Pagination Type\" and \"Display only parent comments\" options, you "
+"can get the highest page loading speed.  Also you can manage comment thread "
+"filtering buttons."
 msgstr ""
 
 #: options/options-layouts/html-thread_display.php:34
@@ -5479,8 +5420,7 @@ msgstr ""
 #: options/options-layouts/html-thread_layouts.php:47
 #, php-format
 msgid ""
-"You can select different comment thread layout for different comment forms "
-"in %s"
+"You can select different comment thread layout for different comment forms in %s"
 msgstr ""
 
 #: options/options-layouts/html-thread_layouts.php:59
@@ -5505,13 +5445,13 @@ msgstr ""
 
 #: options/options-layouts/html-thread_styles.php:12
 msgid ""
-"Here you can manage comment thread styles, custom colors and add custom CSS. "
-"By default wpDiscuz comes with &laquo;Light&raquo; style. If your theme "
-"style is dark, we recommend choose the &laquo;Dark&raquo; option for "
-"comments too. In case you want to totally customize comment style or create "
-"it from scratch, we recommend choose the &laquo;Off&raquo; option to stop "
-"loading wpDiscuz core CSS. In this case only basic CSS code will be loaded "
-"allowing you add your custom style easier."
+"Here you can manage comment thread styles, custom colors and add custom CSS. By "
+"default wpDiscuz comes with &laquo;Light&raquo; style. If your theme style is "
+"dark, we recommend choose the &laquo;Dark&raquo; option for comments too. In "
+"case you want to totally customize comment style or create it from scratch, we "
+"recommend choose the &laquo;Off&raquo; option to stop loading wpDiscuz core "
+"CSS. In this case only basic CSS code will be loaded allowing you add your "
+"custom style easier."
 msgstr ""
 
 #: options/options-layouts/html-thread_styles.php:34
@@ -5963,8 +5903,8 @@ msgstr ""
 #: options/phrases-layouts/phrases-general.php:129
 #, php-format
 msgid ""
-"We are sorry, you are not allowed to create a new comment thread more than "
-"%d time(s)"
+"We are sorry, you are not allowed to create a new comment thread more than %d "
+"time(s)"
 msgstr ""
 
 #: options/phrases-layouts/phrases-general.php:138
@@ -6085,19 +6025,19 @@ msgstr ""
 #: options/pro-teasers/templates/wpdiscuz-ads-manager.php:26
 msgid ""
 "A full-featured advertising toolkit for your comment section. Manage ads and "
-"banners with fine-grained control over locations, post types, user roles, "
-"and scheduling — all from the wpDiscuz settings panel."
+"banners with fine-grained control over locations, post types, user roles, and "
+"scheduling — all from the wpDiscuz settings panel."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-ads-manager.php:27
 msgid ""
 "Display ads and banners inside your comment section. Ads are managed as a "
-"custom post type with content, date range, target post types, excluded "
-"posts, and role-based visibility. Banner groups define where and how often "
-"ads appear across five locations: above/below the comment form, above/below "
-"the comment list, and between comments or replies. A built-in caching layer "
-"with configurable expiry keeps frontend performance fast, with manual cache "
-"reset controls for both ads and banners."
+"custom post type with content, date range, target post types, excluded posts, "
+"and role-based visibility. Banner groups define where and how often ads appear "
+"across five locations: above/below the comment form, above/below the comment "
+"list, and between comments or replies. A built-in caching layer with "
+"configurable expiry keeps frontend performance fast, with manual cache reset "
+"controls for both ads and banners."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-ads-manager.php:34
@@ -6105,8 +6045,7 @@ msgid "Display ads between replies"
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-ads-manager.php:35
-msgid ""
-"This option is related to the 'Comment list' location in Banner settings."
+msgid "This option is related to the 'Comment list' location in Banner settings."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-ads-manager.php:49
@@ -6115,8 +6054,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-ads-manager.php:50
 msgid ""
-"When enabled, ads and banners will always be fetched fresh from the database "
-"on every page load."
+"When enabled, ads and banners will always be fetched fresh from the database on "
+"every page load."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-ads-manager.php:64
@@ -6183,8 +6122,8 @@ msgstr ""
 #: options/pro-teasers/templates/wpdiscuz-advanced-likers.php:27
 msgid ""
 "Adds a reputation and badge system where comment authors earn tiered badges "
-"based on total likes received. Each level has a fully customizable icon, "
-"label, vote threshold, and color."
+"based on total likes received. Each level has a fully customizable icon, label, "
+"vote threshold, and color."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-advanced-likers.php:34
@@ -6305,9 +6244,8 @@ msgstr ""
 msgid ""
 "The \"My Content & Settings\" button opens a pop-up window allowing users to "
 "manage their comments, subscriptions and more... Because of the BuddyPress "
-"Integration addon creates Discussions Tab with the same sub-tabs in the "
-"users' profile page, it's recommended to link this button to the Discussions "
-"Tab."
+"Integration addon creates Discussions Tab with the same sub-tabs in the users' "
+"profile page, it's recommended to link this button to the Discussions Tab."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:48
@@ -6320,9 +6258,9 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:54
 msgid ""
-"BuddyPress Integration addon adds Discussions Tab in the user profile page. "
-"All these tabs (Comments, Subscriptions, Reactions...) become sub-tabs of "
-"the main Discussions Tab."
+"BuddyPress Integration addon adds Discussions Tab in the user profile page. All "
+"these tabs (Comments, Subscriptions, Reactions...) become sub-tabs of the main "
+"Discussions Tab."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:68
@@ -6343,16 +6281,14 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:80
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:162
-#: utils/class.WpdiscuzHelperAjax.php:1088
-#: utils/class.WpdiscuzHelperAjax.php:1167
+#: utils/class.WpdiscuzHelperAjax.php:1088 utils/class.WpdiscuzHelperAjax.php:1167
 msgid "Following"
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:84
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:173
 #: options/pro-teasers/templates/wpdiscuz-subscription-manager.php:357
-#: utils/class.WpdiscuzHelperAjax.php:1084
-#: utils/class.WpdiscuzHelperAjax.php:1172
+#: utils/class.WpdiscuzHelperAjax.php:1084 utils/class.WpdiscuzHelperAjax.php:1172
 msgid "Followers"
 msgstr ""
 
@@ -6398,9 +6334,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:195
 msgid ""
-"Comment section activities generate activity entries in the BuddyPress "
-"Activity page. Here you can enable or disable activities coming from the "
-"comment section."
+"Comment section activities generate activity entries in the BuddyPress Activity "
+"page. Here you can enable or disable activities coming from the comment section."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:201
@@ -6434,8 +6369,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:253
 msgid ""
-"This addon integrates wpDiscuz with BuddyPress Notification system. All "
-"actions in the comment section generate corresponding notifications in users "
+"This addon integrates wpDiscuz with BuddyPress Notification system. All actions "
+"in the comment section generate corresponding notifications in users "
 "Notifications Tab. The Settings Sub-tab allows users to turn on/off certain "
 "notification."
 msgstr ""
@@ -6447,8 +6382,8 @@ msgstr ""
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:266
 msgid ""
 "There are many types of user notifications coming from the comment section. "
-"Here you can manage them for all users. Users can set their own "
-"notifications preferences in the Notifications > Settings Tab."
+"Here you can manage them for all users. Users can set their own notifications "
+"preferences in the Notifications > Settings Tab."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:269
@@ -6542,8 +6477,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:326
 msgid ""
-"This is the email notifications preferences set by default for users who "
-"have not managed his/her notifications yet."
+"This is the email notifications preferences set by default for users who have "
+"not managed his/her notifications yet."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-buddypress-integration.php:345
@@ -6758,10 +6693,10 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-author-info.php:26
 msgid ""
-"Adds an author info pop-up on every comment — click the author name or "
-"avatar to open a panel with their full profile, comment activity, voted "
-"comments, subscriptions, following/followers, and blacklist. Each tab is "
-"individually configurable and can be restricted by user role."
+"Adds an author info pop-up on every comment — click the author name or avatar "
+"to open a panel with their full profile, comment activity, voted comments, "
+"subscriptions, following/followers, and blacklist. Each tab is individually "
+"configurable and can be restricted by user role."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-author-info.php:33
@@ -7019,8 +6954,8 @@ msgstr ""
 msgid ""
 "Adds comment reporting and flagging features. Lets guests and users flag bad "
 "comments, shows a reporting pop-up with category selection and message, and "
-"automatically unapproves or trashes comments that exceed configurable flag "
-"or dislike thresholds."
+"automatically unapproves or trashes comments that exceed configurable flag or "
+"dislike thresholds."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:33
@@ -7029,8 +6964,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:34
 msgid ""
-"If this option is disabled, comment auto-moderation will only be based on "
-"down votes / dislikes."
+"If this option is disabled, comment auto-moderation will only be based on down "
+"votes / dislikes."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:48
@@ -7043,9 +6978,9 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:63
 msgid ""
-"For security reasons comment reporting form is disabled for guests by "
-"default. Guests are still able to flag without sending message. However you "
-"can enable this for guests using the option below."
+"For security reasons comment reporting form is disabled for guests by default. "
+"Guests are still able to flag without sending message. However you can enable "
+"this for guests using the option below."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:77
@@ -7058,8 +6993,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:92
 msgid ""
-"This will automatically Unapprove or Trash comments which reached the "
-"maximum number of flags or dislikes set below"
+"This will automatically Unapprove or Trash comments which reached the maximum "
+"number of flags or dislikes set below"
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:97
@@ -7147,9 +7082,9 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:205
 msgid ""
-"This message will be sent to admin once maximum number of flags or dislikes "
-"is reached for certain comment and this comment is auto-moderated (trashed "
-"or unapproved)"
+"This message will be sent to admin once maximum number of flags or dislikes is "
+"reached for certain comment and this comment is auto-moderated (trashed or "
+"unapproved)"
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:211
@@ -7159,8 +7094,8 @@ msgstr ""
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:212
 #, php-format
 msgid ""
-"Please do not remove %s variable at end of this phrase. This variable will "
-"be changed to auto-moderation mode \"flags\" or \"dislikes\"."
+"Please do not remove %s variable at end of this phrase. This variable will be "
+"changed to auto-moderation mode \"flags\" or \"dislikes\"."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:215
@@ -7263,8 +7198,8 @@ msgstr ""
 msgid ""
 "Click to flag and open «Comment Reporting» form. You can choose reporting "
 "category and send message to website administrator. Admins may or may not "
-"choose to remove the comment or block the author. And please don't worry, "
-"your report will be anonymous."
+"choose to remove the comment or block the author. And please don't worry, your "
+"report will be anonymous."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:366
@@ -7273,9 +7208,9 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:369
 msgid ""
-"You can flag a comment by clicking its flag icon. Website admin will know "
-"that you reported it. Admins may or may not choose to remove the comment or "
-"block the author. And please don't worry, your report will be anonymous."
+"You can flag a comment by clicking its flag icon. Website admin will know that "
+"you reported it. Admins may or may not choose to remove the comment or block "
+"the author. And please don't worry, your report will be anonymous."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-reporting.php:377
@@ -7312,10 +7247,10 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-search.php:26
 msgid ""
-"Adds an AJAX-powered search form to the comment section — results appear as "
-"you type, with no page reload. Supports three search modes: comment text, "
-"comment author name, and author email. Comes with full front-end "
-"customisation options for colors, backgrounds, borders, and phrases."
+"Adds an AJAX-powered search form to the comment section — results appear as you "
+"type, with no page reload. Supports three search modes: comment text, comment "
+"author name, and author email. Comes with full front-end customisation options "
+"for colors, backgrounds, borders, and phrases."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-comment-search.php:33
@@ -7513,8 +7448,8 @@ msgstr ""
 #: options/pro-teasers/templates/wpdiscuz-embeds.php:146
 #: options/pro-teasers/templates/wpdiscuz-private-commenting.php:100
 msgid ""
-"You can manage comment forms and fields in Dashboard > Comments > Forms "
-"admin page."
+"You can manage comment forms and fields in Dashboard > Comments > Forms admin "
+"page."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-embeds.php:154
@@ -7539,10 +7474,10 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-emoticons.php:61
 msgid ""
-"Enrich your comment section with emoji and custom sticker packs. Let "
-"commenters express themselves with built-in emoticons, enable shortname "
-"syntax, control sticker size, and manage which emoticons are active — plus "
-"add fully custom sticker sets stored in your own theme directory."
+"Enrich your comment section with emoji and custom sticker packs. Let commenters "
+"express themselves with built-in emoticons, enable shortname syntax, control "
+"sticker size, and manage which emoticons are active — plus add fully custom "
+"sticker sets stored in your own theme directory."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-emoticons.php:68
@@ -7571,8 +7506,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-emoticons.php:125
 msgid ""
-"wpDiscuz Emoticons Addon allows you to add new sticker packages and switch "
-"to any package you want."
+"wpDiscuz Emoticons Addon allows you to add new sticker packages and switch to "
+"any package you want."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-emoticons.php:126
@@ -7594,8 +7529,7 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-emoticons.php:130
 msgid ""
-"Choose a unique name for your new package and create a folder using this "
-"name in"
+"Choose a unique name for your new package and create a folder using this name in"
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-emoticons.php:130
@@ -7675,9 +7609,8 @@ msgstr ""
 msgid ""
 "Give trusted users moderation powers directly from the front end. Allow "
 "commenters to delete their own comments, let moderators approve, unapprove, "
-"trash, spam, blacklist, move, and email comment authors — all without "
-"leaving the page. Every action label and confirmation message is fully "
-"customizable."
+"trash, spam, blacklist, move, and email comment authors — all without leaving "
+"the page. Every action label and confirmation message is fully customizable."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-frontend-moderation.php:33
@@ -7788,8 +7721,7 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-frontend-moderation.php:340
 #: options/pro-teasers/templates/wpdiscuz-frontend-moderation.php:343
-msgid ""
-"Ops!!! Something is wrong. Maybe this user already exist in the blacklist"
+msgid "Ops!!! Something is wrong. Maybe this user already exist in the blacklist"
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-frontend-moderation.php:351
@@ -7964,8 +7896,8 @@ msgstr ""
 #: options/pro-teasers/templates/wpdiscuz-media-uploader.php:49
 msgid ""
 "By default comment media uploading button is available for default WordPress "
-"user roles. if you have custom user roles please manage this option for "
-"those too."
+"user roles. if you have custom user roles please manage this option for those "
+"too."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-media-uploader.php:66
@@ -8053,9 +7985,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-media-uploader.php:259
 msgid ""
-"By default replace attachments button is available for default WordPress "
-"user roles. if you have custom user roles please manage this option for "
-"those too."
+"By default replace attachments button is available for default WordPress user "
+"roles. if you have custom user roles please manage this option for those too."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-media-uploader.php:277
@@ -8071,9 +8002,9 @@ msgid ""
 "Integrates myCRED Badges and Ranks into the wpDiscuz comment section and "
 "converts comment votes and post ratings into myCRED points. Members earn or "
 "lose points for liking and disliking comments, and comment authors receive "
-"separate point rewards. Post ratings also generate myCRED events for both "
-"the rater and the post author. Earned badges and ranks are displayed under "
-"the comment author avatar."
+"separate point rewards. Post ratings also generate myCRED events for both the "
+"rater and the post author. Earned badges and ranks are displayed under the "
+"comment author avatar."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-mycred-integration.php:34
@@ -8082,9 +8013,9 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-mycred-integration.php:35
 msgid ""
-"After activating this addon, configure it from the myCRED \\u{2192} Hooks "
-"page in your WordPress admin — not from wpDiscuz. The fields below are a "
-"preview of what you can control."
+"After activating this addon, configure it from the myCRED \\u{2192} Hooks page "
+"in your WordPress admin — not from wpDiscuz. The fields below are a preview of "
+"what you can control."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-mycred-integration.php:44
@@ -8148,8 +8079,8 @@ msgstr ""
 msgid ""
 "Displays real-time online/offline status indicators next to comment author "
 "names. Periodically checks user activity, shows a pop-up notification when a "
-"new user comes online, and lets you customize indicator colors, status "
-"labels, and notification appearance."
+"new user comes online, and lets you customize indicator colors, status labels, "
+"and notification appearance."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-online-users.php:35
@@ -8291,9 +8222,9 @@ msgstr ""
 #: options/pro-teasers/templates/wpdiscuz-private-commenting.php:29
 msgid ""
 "Allows users to create private comment threads visible only to the thread "
-"owner, site administrators, and designated moderator roles. Includes per-"
-"form control, post author moderation, and email notifications for new "
-"private threads."
+"owner, site administrators, and designated moderator roles. Includes per-form "
+"control, post author moderation, and email notifications for new private "
+"threads."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-private-commenting.php:38
@@ -8361,10 +8292,9 @@ msgstr ""
 msgid ""
 "Turn wpDiscuz comments into a fully featured review system. Collect star "
 "ratings on a 5-point or 10-point scale with optional half-steps, display "
-"aggregated averages in multiple layouts (distribution chart, numeric, "
-"compact, pill, or stars only), filter the comment thread by rating, and "
-"output AggregateRating JSON-LD structured data compatible with Yoast SEO and "
-"Rank Math."
+"aggregated averages in multiple layouts (distribution chart, numeric, compact, "
+"pill, or stars only), filter the comment thread by rating, and output "
+"AggregateRating JSON-LD structured data compatible with Yoast SEO and Rank Math."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:50
@@ -8405,8 +8335,7 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:72
 msgid ""
-"Field to sort reviews by. Available options: rating, comment_date, "
-"comment_ID."
+"Field to sort reviews by. Available options: rating, comment_date, comment_ID."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:73
@@ -8424,8 +8353,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:87
 msgid ""
-"Use the shortcode above to display a list of top-rated posts anywhere on "
-"your site."
+"Use the shortcode above to display a list of top-rated posts anywhere on your "
+"site."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:91
@@ -8434,8 +8363,7 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:92
 msgid ""
-"Comma-separated post type slugs to include. Omit to use all allowed post "
-"types."
+"Comma-separated post type slugs to include. Omit to use all allowed post types."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:93
@@ -8471,8 +8399,7 @@ msgid "Use the shortcode above to embed the average rating widget anywhere."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:116
-msgid ""
-"Post ID to show the average for (integer). Defaults to the current post."
+msgid "Post ID to show the average for (integer). Defaults to the current post."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:117
@@ -8625,8 +8552,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:320
 msgid ""
-"Show a text label (e.g. \"Good\", \"Excellent\") as a tooltip on each icon "
-"when hovering to select or edit a rating."
+"Show a text label (e.g. \"Good\", \"Excellent\") as a tooltip on each icon when "
+"hovering to select or edit a rating."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:335
@@ -8699,8 +8626,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:379
 msgid ""
-"When enabled, eligible users must select a rating before their comment can "
-"be submitted."
+"When enabled, eligible users must select a rating before their comment can be "
+"submitted."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:394
@@ -8717,8 +8644,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:411
 msgid ""
-"How many hours after submission a user can edit their rating. Set to 0 for "
-"no time limit."
+"How many hours after submission a user can edit their rating. Set to 0 for no "
+"time limit."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:423
@@ -8764,8 +8691,7 @@ msgid "Show review count"
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:459
-msgid ""
-"Show the number of reviews (\"X reviews\") in the average rating widget."
+msgid "Show the number of reviews (\"X reviews\") in the average rating widget."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:474
@@ -8796,8 +8722,7 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:499
 msgid ""
-"The average score is hidden until this many approved reviews exist for the "
-"post."
+"The average score is hidden until this many approved reviews exist for the post."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:511
@@ -8856,8 +8781,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:592
 msgid ""
-"Minimum number of characters required in the review headline. Set to 0 for "
-"no minimum."
+"Minimum number of characters required in the review headline. Set to 0 for no "
+"minimum."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:604
@@ -8925,17 +8850,17 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:712
 msgid ""
-"Let visitors who are not logged in submit reviews. The allowed post types "
-"and taxonomy rules below still apply; the allowed roles and minimum comment "
-"count do not, because a guest has neither."
+"Let visitors who are not logged in submit reviews. The allowed post types and "
+"taxonomy rules below still apply; the allowed roles and minimum comment count "
+"do not, because a guest has neither."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:713
 msgid ""
-"Guest reviews always wait for approval, whatever the review gate is set to. "
-"An email address is self-asserted, so a repeat submission from the same "
-"address is refused as a convenience, but nothing stops the same person "
-"reviewing again from another address."
+"Guest reviews always wait for approval, whatever the review gate is set to. An "
+"email address is self-asserted, so a repeat submission from the same address is "
+"refused as a convenience, but nothing stops the same person reviewing again "
+"from another address."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:729
@@ -8952,8 +8877,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:748
 msgid ""
-"Set a submission gate per post type. \"Require approval\" forces all reviews "
-"to pending regardless of WordPress moderation settings."
+"Set a submission gate per post type. \"Require approval\" forces all reviews to "
+"pending regardless of WordPress moderation settings."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:754
@@ -9017,8 +8942,8 @@ msgstr ""
 msgid ""
 "Add the average rating to the page's structured data wherever the average is "
 "shown. With Yoast SEO 18.7+ or Rank Math, it goes into their schema; with "
-"neither active, the add-on outputs its own block. Older Yoast versions get "
-"no rating markup from this add-on."
+"neither active, the add-on outputs its own block. Older Yoast versions get no "
+"rating markup from this add-on."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:879
@@ -9048,8 +8973,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:933
 msgid ""
-"Re-scales all stored ratings to match the current rating scheme. Run this "
-"after changing the scheme."
+"Re-scales all stored ratings to match the current rating scheme. Run this after "
+"changing the scheme."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:947
@@ -9059,8 +8984,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:949
 msgid ""
-"Imports existing approved WooCommerce product reviews into the addon, "
-"including guest reviews. Reviews already imported are skipped."
+"Imports existing approved WooCommerce product reviews into the addon, including "
+"guest reviews. Reviews already imported are skipped."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-reviews.php:970
@@ -9077,9 +9002,9 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-subscription-manager.php:52
 msgid ""
-"full list of all comment subscriptions with search, filter by status / "
-"type / date / user type, and per-row actions to confirm, cancel, send email, "
-"view profile, or unsubscribe."
+"full list of all comment subscriptions with search, filter by status / type / "
+"date / user type, and per-row actions to confirm, cancel, send email, view "
+"profile, or unsubscribe."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-subscription-manager.php:53
@@ -9219,8 +9144,8 @@ msgstr ""
 #: options/pro-teasers/templates/wpdiscuz-syntax-highlighter.php:311
 msgid ""
 "Syntax highlighting for comments, automatic language detection and multi-"
-"language code highlighting. Uses highlight.js with a wide selection of "
-"themes and language packs."
+"language code highlighting. Uses highlight.js with a wide selection of themes "
+"and language packs."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-syntax-highlighter.php:320
@@ -9228,8 +9153,7 @@ msgid "Style"
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-syntax-highlighter.php:322
-msgid ""
-"Plugin wpDiscuz Syntax Highlighter uses highlight.js javascript library."
+msgid "Plugin wpDiscuz Syntax Highlighter uses highlight.js javascript library."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-syntax-highlighter.php:323
@@ -9299,8 +9223,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-tenor-integration.php:54
 msgid ""
-"Specify default language to interpret search string; xx is ISO 639-1 "
-"language code, _YY (optional) is 2-letter ISO 3166-1 country code."
+"Specify default language to interpret search string; xx is ISO 639-1 language "
+"code, _YY (optional) is 2-letter ISO 3166-1 country code."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-tenor-integration.php:67
@@ -9333,8 +9257,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-user-comment-mentioning.php:26
 msgid ""
-"Allows to mention certain comments and users in comment text using #comment-"
-"id and @username tags. Mentioned users receive email notifications."
+"Allows to mention certain comments and users in comment text using #comment-id "
+"and @username tags. Mentioned users receive email notifications."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-user-comment-mentioning.php:33
@@ -9428,8 +9352,7 @@ msgstr ""
 #: options/pro-teasers/templates/wpdiscuz-user-comment-mentioning.php:184
 msgid ""
 "Hi [mentionedUserName]!\r\n"
-"Your comment on \"[postTitle]\" post has been mentioned by [authorUserName]."
-"\r\n"
+"Your comment on \"[postTitle]\" post has been mentioned by [authorUserName].\r\n"
 "\r\n"
 "Comment URL: [commentURL]"
 msgstr ""
@@ -9473,11 +9396,11 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:26
 msgid ""
-"Two options of user notifications are available. You can put the "
-"notification bell in the main menu using %wpdiscuz-bell% shortcode as a "
-"Custom Link URL. As a second option, use the [wpdiscuz_bell] shortcode in "
-"blocks and widgets. Web Push Notifications are also supported — displayed on "
-"screen even when the browser is minimized."
+"Two options of user notifications are available. You can put the notification "
+"bell in the main menu using %wpdiscuz-bell% shortcode as a Custom Link URL. As "
+"a second option, use the [wpdiscuz_bell] shortcode in blocks and widgets. Web "
+"Push Notifications are also supported — displayed on screen even when the "
+"browser is minimized."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:33
@@ -9486,8 +9409,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:34
 msgid ""
-"By default, notifications are loaded by WordPress's REST API. If the REST "
-"API is not available or works with errors, change to AJAX."
+"By default, notifications are loaded by WordPress's REST API. If the REST API "
+"is not available or works with errors, change to AJAX."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:39
@@ -9555,8 +9478,8 @@ msgstr ""
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:172
 msgid ""
 "Web Push allows websites to notify you of new messages or updated content. "
-"While the browser is open, websites which have been granted permission can "
-"send notifications to your browser, which displays them on the screen."
+"While the browser is open, websites which have been granted permission can send "
+"notifications to your browser, which displays them on the screen."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:189
@@ -9593,8 +9516,8 @@ msgstr ""
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:244
 msgid ""
 "New visitors have never commented on your website and do not have commenter "
-"name and email information in cookies. This kind of visitors cannot be "
-"tracked for notifications."
+"name and email information in cookies. This kind of visitors cannot be tracked "
+"for notifications."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:261
@@ -9654,8 +9577,8 @@ msgstr ""
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:351
 msgid ""
 "[NEW] plays the sound on every new notification. [UNREAD] plays the sound if "
-"there is an unread notification on every page loading and notification "
-"checking actions."
+"there is an unread notification on every page loading and notification checking "
+"actions."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-user-notifications.php:356
@@ -9961,9 +9884,9 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-voice-commenting.php:26
 msgid ""
-"Allows visitors and registered users to record and post voice comments "
-"directly from the browser. Supports recording time limits, role-based "
-"access, and guest voice commenting."
+"Allows visitors and registered users to record and post voice comments directly "
+"from the browser. Supports recording time limits, role-based access, and guest "
+"voice commenting."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-voice-commenting.php:33
@@ -9996,10 +9919,9 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-widgets.php:29
 msgid ""
-"Adds sidebar widgets displaying Most Voted Comments, Most Active Threads, "
-"Most Commented Posts, Popular Comment Authors, Recent Comments, and Top "
-"Rated Posts — each with configurable counts, date intervals, ordering, and "
-"style options."
+"Adds sidebar widgets displaying Most Voted Comments, Most Active Threads, Most "
+"Commented Posts, Popular Comment Authors, Recent Comments, and Top Rated Posts "
+"— each with configurable counts, date intervals, ordering, and style options."
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-widgets.php:36
@@ -10008,8 +9930,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-widgets.php:37
 msgid ""
-"If this option is enabled all titles will be cut with below defined number "
-"of words"
+"If this option is enabled all titles will be cut with below defined number of "
+"words"
 msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-widgets.php:51
@@ -10095,8 +10017,8 @@ msgstr ""
 
 #: options/pro-teasers/templates/wpdiscuz-widgets.php:276
 msgid ""
-"This option can help you solve problems with theme widget title structure. "
-"If your theme widget title structure does not match with our plugin's title "
+"This option can help you solve problems with theme widget title structure. If "
+"your theme widget title structure does not match with our plugin's title "
 "structure you should uncheck this option"
 msgstr ""
 
@@ -10128,14 +10050,14 @@ msgstr ""
 #: options/tools-layouts/tool-images.php:59
 msgid ""
 "These tools are available only in <a href='https://gvectors.com/product/"
-"wpdiscuz-media-uploader/'><strong><i>wpDiscuz Media Uploader</i></strong></"
-"a> addon! Please install and activate it to use importer!"
+"wpdiscuz-media-uploader/'><strong><i>wpDiscuz Media Uploader</i></strong></a> "
+"addon! Please install and activate it to use importer!"
 msgstr ""
 
 #: options/tools-layouts/tool-images.php:64
 msgid ""
-"Here you can import comments' images from <strong><i>Comment Images "
-"Reloaded</i></strong> plugin to wpDiscuz."
+"Here you can import comments' images from <strong><i>Comment Images Reloaded</"
+"i></strong> plugin to wpDiscuz."
 msgstr ""
 
 #: options/tools-layouts/tool-images.php:70
@@ -10284,6 +10206,14 @@ msgstr ""
 msgid "Comments – wpDiscuz"
 msgstr ""
 
+#: utils/class.WpdiscuzCache.php:487
+msgid ""
+"wpDiscuz could not remove old comment cache files. They may still be publicly "
+"accessible. Ask your hosting provider to remove the old wpdiscuz/cache/comments "
+"and wpdiscuz/cache/users folders from this site's uploads directory. wpDiscuz "
+"will retry automatically."
+msgstr ""
+
 #: utils/class.WpdiscuzHelper.php:184
 msgid "Nonce is invalid."
 msgstr ""
@@ -10334,21 +10264,21 @@ msgstr ""
 msgid "Enter link:"
 msgstr ""
 
-#: utils/class.WpdiscuzHelper.php:2087 utils/class.WpdiscuzHelper.php:2093
-#: utils/class.WpdiscuzHelper.php:2119 utils/class.WpdiscuzHelper.php:2125
-#: utils/class.WpdiscuzHelper.php:2139 utils/class.WpdiscuzHelper.php:2147
+#: utils/class.WpdiscuzHelper.php:2100 utils/class.WpdiscuzHelper.php:2106
+#: utils/class.WpdiscuzHelper.php:2132 utils/class.WpdiscuzHelper.php:2138
+#: utils/class.WpdiscuzHelper.php:2152 utils/class.WpdiscuzHelper.php:2160
 msgid "Current post doesn't found."
 msgstr ""
 
-#: utils/class.WpdiscuzHelper.php:2110
+#: utils/class.WpdiscuzHelper.php:2123
 msgid "Sorry, replies to unapproved comments are not allowed."
 msgstr ""
 
-#: utils/class.WpdiscuzHelper.php:2134
+#: utils/class.WpdiscuzHelper.php:2147
 msgid "Sorry, comments are closed for this item."
 msgstr ""
 
-#: utils/class.WpdiscuzHelper.php:2145 utils/class.WpdiscuzHelper.php:2153
+#: utils/class.WpdiscuzHelper.php:2158 utils/class.WpdiscuzHelper.php:2166
 msgid "Sorry, comments are not allowed for this item."
 msgstr ""
 
@@ -10467,8 +10397,8 @@ msgstr ""
 
 #: utils/deactivation-reason-modal.php:15
 msgid ""
-"Please let us know why you are deactivating. Choosing one of the options "
-"below you will help us make it better for you and for other users."
+"Please let us know why you are deactivating. Choosing one of the options below "
+"you will help us make it better for you and for other users."
 msgstr ""
 
 #: utils/deactivation-reason-modal.php:22
@@ -10483,35 +10413,26 @@ msgstr ""
 msgid "What kind of problems do you have?"
 msgstr ""
 
-#: utils/deactivation-reason-modal.php:32
-#: utils/deactivation-reason-modal.php:60
-#: utils/deactivation-reason-modal.php:83
-#: utils/deactivation-reason-modal.php:106
-#: utils/deactivation-reason-modal.php:129
-#: utils/deactivation-reason-modal.php:152
+#: utils/deactivation-reason-modal.php:32 utils/deactivation-reason-modal.php:60
+#: utils/deactivation-reason-modal.php:83 utils/deactivation-reason-modal.php:106
+#: utils/deactivation-reason-modal.php:129 utils/deactivation-reason-modal.php:152
 #: utils/deactivation-reason-modal.php:175
 msgid ""
 "If you want us to contact you please click on \"I agree to receive email\" "
-"checkbox, then fill out your email. We'll try to do our best to help you "
-"with problems."
+"checkbox, then fill out your email. We'll try to do our best to help you with "
+"problems."
 msgstr ""
 
-#: utils/deactivation-reason-modal.php:35
-#: utils/deactivation-reason-modal.php:63
-#: utils/deactivation-reason-modal.php:86
-#: utils/deactivation-reason-modal.php:109
-#: utils/deactivation-reason-modal.php:132
-#: utils/deactivation-reason-modal.php:155
+#: utils/deactivation-reason-modal.php:35 utils/deactivation-reason-modal.php:63
+#: utils/deactivation-reason-modal.php:86 utils/deactivation-reason-modal.php:109
+#: utils/deactivation-reason-modal.php:132 utils/deactivation-reason-modal.php:155
 #: utils/deactivation-reason-modal.php:178
 msgid "I agree to receive email"
 msgstr ""
 
-#: utils/deactivation-reason-modal.php:42
-#: utils/deactivation-reason-modal.php:70
-#: utils/deactivation-reason-modal.php:93
-#: utils/deactivation-reason-modal.php:116
-#: utils/deactivation-reason-modal.php:139
-#: utils/deactivation-reason-modal.php:162
+#: utils/deactivation-reason-modal.php:42 utils/deactivation-reason-modal.php:70
+#: utils/deactivation-reason-modal.php:93 utils/deactivation-reason-modal.php:116
+#: utils/deactivation-reason-modal.php:139 utils/deactivation-reason-modal.php:162
 #: utils/deactivation-reason-modal.php:185
 msgid "email for feedback"
 msgstr ""
@@ -10524,8 +10445,7 @@ msgstr ""
 msgid "I couldn't understand how to make it work"
 msgstr ""
 
-#: utils/deactivation-reason-modal.php:58
-#: utils/deactivation-reason-modal.php:81
+#: utils/deactivation-reason-modal.php:58 utils/deactivation-reason-modal.php:81
 msgid "What type of features you want to be in the plugin?"
 msgstr ""
 
@@ -10547,8 +10467,7 @@ msgstr ""
 
 #: utils/deactivation-reason-modal.php:127
 msgid ""
-"Could you please describe which features of the plugin slows down your "
-"website?"
+"Could you please describe which features of the plugin slows down your website?"
 msgstr ""
 
 #: utils/deactivation-reason-modal.php:147
@@ -10585,8 +10504,8 @@ msgstr ""
 
 #. Description of the plugin/theme
 msgid ""
-"#1 WordPress Comment Plugin. Innovative, modern and feature-rich comment "
-"system to supercharge your website comment section."
+"#1 WordPress Comment Plugin. Innovative, modern and feature-rich comment system "
+"to supercharge your website comment section."
 msgstr ""
 
 #. Author of the plugin/theme

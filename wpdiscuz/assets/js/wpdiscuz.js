@@ -2934,7 +2934,8 @@ jQuery(document).ready(function ($) {
      * @param {int/bool} isNative - use native or custom ajax
      * @param {bool} isShowTopLoading - show loading bar
      * @param {object} data - data for ajax request
-     * @returns {jqXHR}
+     * @returns {jqXHR} - while the nonce is still being fetched, a promise with
+     * the same abort() instead, which the request uses once it starts
      */
     function getAjaxObj(isNative, isShowTopLoading, data) {
         if (isShowTopLoading) {
@@ -2962,11 +2963,16 @@ jQuery(document).ready(function ($) {
                 data.append(wpdiscuzAjaxObj.nonceName, wpdiscuzNonce);
             } else {
                 var deferred = $.Deferred();
+                var request = null;
+                var aborted = false;
                 ensureNonce(isNative).always(function () {
+                    if (aborted) {
+                        return;
+                    }
                     if (wpdiscuzNonce) {
                         data.append(wpdiscuzAjaxObj.nonceName, wpdiscuzNonce);
                     }
-                    doRequest()
+                    request = doRequest()
                         .done(function () {
                             deferred.resolve.apply(deferred, arguments);
                         })
@@ -2974,7 +2980,23 @@ jQuery(document).ready(function ($) {
                             deferred.reject.apply(deferred, arguments);
                         });
                 });
-                return deferred.promise();
+                // Addons abort the object this function returns, for example a
+                // search that restarts on every keystroke. Keep jqXHR's abort():
+                // before the request starts it is never sent, and fail() gets
+                // "canceled", as from jQuery's abort before sending; once it has
+                // started, jQuery's own abort chooses the status.
+                var promise = deferred.promise();
+                promise.abort = function (statusText) {
+                    var finalText = statusText || 'canceled';
+                    if (request) {
+                        request.abort(statusText);
+                    } else if (!aborted) {
+                        aborted = true;
+                        deferred.reject(promise, finalText, finalText);
+                    }
+                    return promise;
+                };
+                return promise;
             }
         }
 

@@ -1,3 +1,8 @@
+= Comments - wpDiscuz v7.6.75 - 04.11.2026 =
+
+* Fixed: Security. On some server setups, the comment cache files could be opened directly in a browser. The cache is now stored securely, and old cache files are cleaned up automatically after the update.
+* Fixed: When moving a comment to another post, the post search could show no results right after the page loaded. Other addon actions that cancel a request in progress work again too.
+
 = Comments - wpDiscuz v7.6.74 - 29.10.2026 =
 
 * Fixed: Security. A commenter whose name contained a placeholder such as {TEXT} could make their comment run JavaScript for moderators viewing it while pending, and for every visitor once it was approved. Names with braces are now shown as plain text. Reported by Patchstack.

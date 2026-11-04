@@ -4,14 +4,58 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 7.6.74  | :white_check_mark: |
-| < 7.6.74| :x:                |
+| 7.6.75  | :white_check_mark: |
+| < 7.6.75| :x:                |
 
 ## Reporting a Vulnerability
 
 If you discover a security vulnerability within wpDiscuz, please send an email to info@gvectors.com. All security vulnerabilities will be promptly addressed.
 
 ## Security Fixes
+
+### Comment, User and Metadata Cache Files Readable by Unauthenticated Visitors (Fixed in 7.6.75)
+
+**Severity:** High
+**Type:** Sensitive Information Disclosure
+**Affected Component:** Built-in comment cache (`utils/class.WpdiscuzCache.php`), setting Comments > Settings > General > "Enable caching" (on by default)
+**Affected Versions:** Up to and including 7.6.74.
+
+**Description:**
+The comment cache was written to `wp-content/uploads/wpdiscuz/cache/comments/<post_id>/<name>`, the comment author cache to `wp-content/uploads/wpdiscuz/cache/users/<name>`, and the extra cache to `wp-content/uploads/wpdiscuz/cache/comments/<post_id>/extra/<name>`. These examples assume the standard uploads directory; the cache follows each site's uploads directory on multisite or with custom upload settings. The only access control was an `.htaccess` file containing `Deny from all`. Servers serving these files directly without reading `.htaccess`, such as nginx or Apache with `AllowOverride None`, could expose them. Apache 2.4 without `mod_access_compat`, when reading this rule, returned a server error rather than serving the file.
+
+The comment and extra cache file names were derived with `md5()` from values a visitor already knows (the viewer's role set, the sort order, the page number and the parent comment ID), so for a guest with default settings the name was the same on every site. The comment cache held serialized `WP_Comment` objects, including email addresses, IP addresses and user agents for cached comments. The extra cache held comment metadata, including metadata stored by other plugins.
+
+The author cache held serialized `WP_User` objects, including usernames, email addresses and `user_activation_key` data. Its file name was derived from the user ID, comment email address and comment author name, all available in the comment cache. With avatars enabled in both wpDiscuz and WordPress (the defaults), the existing avatar code removed `user_pass` before caching, but also placed the comment object, including its IP address, in the author cache. If avatars were disabled in either setting, password hashes were cached as well. Exposure was limited to data present in generated cache files; it does not establish that a particular site was accessed or exploited.
+
+**Fix Applied:**
+1. Cache files are now stored under `wp-content/uploads/wpdiscuz/cache/<key>/`, where `<key>` is 32 hex characters derived with HMAC-SHA256 from the site's authentication salt. The path can no longer be guessed, and it changes when the salts are rotated.
+2. Cache file contents are encrypted with AES-256-CBC under a key derived from the same salt, with a random IV and an HMAC-SHA256 tag that is verified before the data is unserialized. A file obtained over the web, from an uploads-only backup or from an offloaded uploads bucket cannot be read without the site's salts, and a tampered file is treated as a cache miss. A full-site backup may contain those salts and must be protected separately.
+3. The password hash and activation-key data are removed from both user references in the author cache, including the avatar arguments.
+4. The parent `.htaccess` file supports both Apache 2.4 (`Require all denied`) and Apache 2.2 (`Deny from all`) and is verified before any in-place deletion at a predictable legacy path. These rules require Apache to permit the corresponding overrides. Empty `index.html` files in `cache/` and `cache/<key>/` suppress directory listings where the server's directory-index configuration includes that file. Encryption protects new cache contents independently of these server settings.
+5. Each request that initializes wpDiscuz checks for the old `cache/comments/` and `cache/users/` directories, even when caching is disabled or the installed version is already current. Each tree is renamed to a `cache/legacy-comments-<random>/` or `cache/legacy-users-<random>/` directory with 128 bits of randomness, immediately removing its predictable URL without traversing its contents. Its own access rules move with it. Cleanup writes protection only in the existing cache parent, without creating the live cache-key directory under a command-line user's ownership.
+6. WordPress cron deletes retired trees in batches limited to 250 entries and a two-second time budget, scheduling further batches while files remain. Retired trees can be deleted even when the parent access rule is unwritable; each tree's own `.htaccess` is retained until its other contents have been removed. If a rename fails, the job retries it and can remove the original tree in the same bounded batches, only after verifying the parent access rule. Failed frontend attempts are throttled to once per hour and show an administrator notice while predictable paths remain. An hourly check of retired directory names recovers missing jobs after reactivation or a restore. Its next scan time is kept in an autoloaded option to avoid a permanent transient lookup query, and cache contents are never walked during this check.
+
+**Recommended Action:**
+Update to 7.6.75 and make a request that loads WordPress on each affected site; a response served entirely from a page cache does not run cleanup. No caching setting change is needed. Keep WordPress cron running so files moved out of their predictable locations are deleted in the background. If wpDiscuz reports that old files could not be removed, ask the hosting provider to remove the legacy directories from that site's uploads directory. Also remove any publicly accessible legacy copies in offloaded storage or a CDN.
+
+On sites that served the cache files publicly, cached commenters' email addresses, IP addresses, user agents, registered usernames and comment metadata may have been exposed. If avatars were disabled in either wpDiscuz or WordPress while those caches were generated, password hashes of cached registered commenters may also have been exposed; consider asking those users to change their passwords. This report does not establish that any particular site's files were downloaded.
+
+On nginx, also deny web access to the cache directory in the server configuration. For a site using the standard uploads URL:
+
+```
+location ^~ /wp-content/uploads/wpdiscuz/cache/ { deny all; }
+```
+
+Replace the URL prefix with the actual public uploads path. Multisite subsites commonly use `/wp-content/uploads/sites/<site_id>/wpdiscuz/cache/`; add an appropriate block for each uploads location. The rule must be applied to whichever server or storage service actually serves the files.
+
+**Files Modified:**
+- `utils/class.WpdiscuzCache.php` - Salt-derived cache directory, encrypted and authenticated cache files, sanitized user references, hardened `.htaccess` and `index.html`, legacy quarantine and bounded background cleanup
+- `includes/interface.WpDiscuzConstants.php` - Constants for cache sub-directories, cleanup retry transient, scan option and background action
+- `class.WpdiscuzCore.php` - Legacy retirement during initialization, background job registration and an administrator notice on failure
+- `languages/wpdiscuz.pot` - Translation template entry for the cleanup notice
+
+**Credit:**
+Reported by an external security researcher.
 
 ### Stored Cross-Site Scripting via Template Placeholders in the Comment Author Name (Fixed in 7.6.74)
 

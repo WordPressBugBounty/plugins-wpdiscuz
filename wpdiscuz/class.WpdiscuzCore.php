@@ -3,7 +3,7 @@
  * Plugin Name: wpDiscuz
  * Plugin URI: https://wpdiscuz.com/
  * Description: #1 WordPress Comment Plugin. Innovative, modern and feature-rich comment system to supercharge your website comment section.
- * Version: 7.6.74
+ * Version: 7.6.75
  * Author: gVectors Team
  * Author URI: https://gvectors.com/
  * Text Domain: wpdiscuz
@@ -108,6 +108,13 @@ class WpdiscuzCore implements WpDiscuzConstants {
         $this->helperAjax         = new WpdiscuzHelperAjax($this->options, $this->dbManager, $this->helper, $this->helperEmail, $this->wpdiscuzForm);
         $this->helperUpload       = new WpdiscuzHelperUpload($this->options, $this->dbManager, $this->wpdiscuzForm, $this->helper);
         $this->cache              = new WpdiscuzCache($this->options, $this->helper);
+
+        add_action(self::LEGACY_CACHE_CLEANUP_ACTION, [$this->cache, "deleteLegacyCacheBatch"]);
+        // Retire plaintext caches on frontend requests too, independently of
+        // the installed version. Bulk deletion runs in background batches.
+        if (!$this->cache->deleteLegacyCacheDirs()) {
+            add_action("admin_notices", [$this->cache, "legacyCacheCleanupNotice"]);
+        }
 
         $this->requestUri = !empty($_SERVER["REQUEST_URI"]) ? wp_unslash($_SERVER["REQUEST_URI"]) : "";
 
@@ -285,6 +292,7 @@ class WpdiscuzCore implements WpDiscuzConstants {
     }
 
     public function deregisterJobs() {
+        wp_unschedule_hook(self::LEGACY_CACHE_CLEANUP_ACTION);
         if (wp_next_scheduled(self::DELETE_UNATTACHED_FILES_ACTION)) {
             wp_clear_scheduled_hook(self::DELETE_UNATTACHED_FILES_ACTION);
         }
@@ -1687,6 +1695,7 @@ class WpdiscuzCore implements WpDiscuzConstants {
                 delete_option(self::OPTION_SLUG_DEACTIVATION);
                 delete_option(self::OPTION_SLUG_SHOW_DEMO);
                 delete_option(self::OPTION_SLUG_HASH_KEY);
+                delete_option(self::OPTION_SLUG_LEGACY_CACHE_SCAN);
                 delete_option(self::OPTION_SLUG_SHOW_VOTE_REG_MESSAGE);
                 delete_option(self::OPTION_SLUG_SHOW_CLOSED_REG_MESSAGE);
                 delete_option(self::OPTION_SLUG_SHOW_VOTE_DATA_REG_MESSAGE);

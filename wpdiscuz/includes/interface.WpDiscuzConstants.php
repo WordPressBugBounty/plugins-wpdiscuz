@@ -13,6 +13,7 @@ interface WpDiscuzConstants {
     const OPTION_SLUG_SHOW_DEMO = "wc_show_addons_demo";
     const OPTION_SLUG_HASH_KEY = "wc_hash_key";
     const OPTION_SLUG_NONCE_DATA = "wpdiscuz_nonce_data";
+    const OPTION_SLUG_LEGACY_CACHE_SCAN = "wpdiscuz_legacy_cache_scan";
     const OPTION_SLUG_SHOW_VOTE_REG_MESSAGE = "wpdiscuz_show_vote_regenerate_message";
     const OPTION_SLUG_SHOW_CLOSED_REG_MESSAGE = "wpdiscuz_show_closed_regenerate_message";
     const OPTION_SLUG_SHOW_VOTE_DATA_REG_MESSAGE = "wpdiscuz_show_vote_data_regenerate_message";
@@ -57,13 +58,17 @@ interface WpDiscuzConstants {
     const SUBSCRIPTION_COMMENT = "comment";
     /* === TRANSIENT KEYS === */
     const TRS_POSTS_AUTHORS = "wpdiscuz_posts_authors";
+    const TRS_LEGACY_CACHE_CLEANUP = "wpdiscuz_legacy_cache_cleanup";
     /* === COOKIES === */
     const COOKIE_HIDE_BUBBLE_HINT = "wpdiscuz_hide_bubble_hint";
     /* === CACHE === */
     const WPDISCUZ_CACHE_DIR = "/wpdiscuz/cache/";
     const COMMENTS_CACHE_DIR = "/wpdiscuz/cache/comments/";
     const USERS_CACHE_DIR = "/wpdiscuz/cache/users/";
+    const COMMENTS_CACHE_SUBDIR = "comments/";
+    const USERS_CACHE_SUBDIR = "users/";
     const EXTRA_CACHE_DIR = "extra/";
+    const LEGACY_CACHE_CLEANUP_ACTION = "wpdiscuz_delete_legacy_cache";
     /* === STICKY COMMENTS === */
     const WPDISCUZ_STICKY_COMMENT = "wpdiscuz_sticky";
     /* === PRIVATE COMMENTS === */

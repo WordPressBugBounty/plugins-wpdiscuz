@@ -3,7 +3,7 @@ Contributors: gVectors Team
 Tags: ajax comments, comment form, live comments, comment system, inline comments
 Requires at least: 6.0
 Tested up to: 7.1
-Stable tag: 7.6.74
+Stable tag: 7.6.75
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -202,8 +202,9 @@ Yes. wpDiscuz provides a Comments block for the WordPress block editor, so you c
 
 Please remember to delete all caches and purge CDN after the update.
 
-= Comments - wpDiscuz v7.6.74 - 29.10.2026 =
+= Comments - wpDiscuz v7.6.75 - 04.11.2026 =
 
-* Fixed: Security. A commenter whose name contained a placeholder such as {TEXT} could make their comment run JavaScript for moderators viewing it while pending, and for every visitor once it was approved. Names with braces are now shown as plain text. Reported by Patchstack.
+* Fixed: Security. On some server setups, the comment cache files could be opened directly in a browser. The cache is now stored securely, and old cache files are cleaned up automatically after the update.
+* Fixed: When moving a comment to another post, the post search could show no results right after the page loaded. Other addon actions that cancel a request in progress work again too.
 
 [See the changelog for all versions](https://plugins.svn.wordpress.org/wpdiscuz/trunk/changelog.txt)
