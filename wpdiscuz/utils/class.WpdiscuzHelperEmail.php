@@ -33,7 +33,7 @@ class WpdiscuzHelperEmail implements WpDiscuzConstants {
         add_action("wp_ajax_wpdiscuzDeleteDataWithEmail", [$this, "deleteDataWithEmail"]);
         add_action("wp_ajax_nopriv_wpdiscuzDeleteDataWithEmail", [$this, "deleteDataWithEmail"]);
         add_action("comment_post", [$this, "notificationFromDashboard"], 10, 2);
-        add_filter("template_include", [$this, "subscriptionRequestsActions"]);
+        add_action("template_redirect", [$this, "subscriptionRequestsActions"]);
         add_filter("query_vars", [$this, "addQueryVars"]);
     }
 
@@ -63,8 +63,15 @@ class WpdiscuzHelperEmail implements WpDiscuzConstants {
      * subscription or a follow is verified by the record ID and its activation
      * key instead, and a delete link only opens a page whose own request
      * checks the nonce. Do not add a nonce check here, it would break them.
+     *
+     * Runs on `template_redirect` and renders the page itself instead of
+     * filtering `template_include`. The request has no post, so the main query
+     * is `is_home()`, and page builders that hook `template_include` later
+     * (Elementor Pro Theme Builder, priority 11) replaced the template returned
+     * from that filter with their blog/archive template: the visitor landed on
+     * the blog page and the delete/confirm action was never offered.
      */
-    public function subscriptionRequestsActions($template) {
+    public function subscriptionRequestsActions() {
         global $wpDiscuzSubscriptionMessage, $wpDiscuzSubscriptionKey, $wpDiscuzSubscriptionAction;
         $allowedActions              = [
             "confirm",
@@ -79,7 +86,7 @@ class WpdiscuzHelperEmail implements WpDiscuzConstants {
         $wpDiscuzSubscriptionAction  = get_query_var("wpdiscuzsubscription");
 
         if (!(in_array($wpDiscuzSubscriptionAction, $allowedActions) || in_array($wpDiscuzSubscriptionAction, $allowedDeleteActions))) {
-            return $template;
+            return;
         }
 
         if (isset($_GET["key"]) && in_array($wpDiscuzSubscriptionAction, $allowedDeleteActions)) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Emailed link, verified by its key instead of a nonce.
@@ -89,7 +96,9 @@ class WpdiscuzHelperEmail implements WpDiscuzConstants {
 
         $rateLimitResult = $this->helper->checkRateLimit('subscription_requests', 20, MINUTE_IN_SECONDS);
         if (is_wp_error($rateLimitResult)) {
-            wp_send_json_error($rateLimitResult->get_error_code());
+            $wpDiscuzSubscriptionKey     = "";
+            $wpDiscuzSubscriptionMessage = $rateLimitResult->get_error_message();
+            $this->loadSubscriptionTemplate();
         }
 
         if ($wpDiscuzSubscriptionAction === "confirm" && isset($_GET["wpdiscuzConfirmID"]) && isset($_GET["wpdiscuzConfirmKey"]) && isset($_GET["wpDiscuzComfirm"])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Emailed link, verified by its key instead of a nonce.
@@ -121,10 +130,24 @@ class WpdiscuzHelperEmail implements WpDiscuzConstants {
                 $wpDiscuzSubscriptionMessage = esc_html__("Email sent successfully.", "wpdiscuz");
             }
         } else {
-            return $template;
+            return;
         }
 
-        return apply_filters("wpdiscuz_subscription_template_path", WPDISCUZ_DIR_PATH . "/themes/unsubscription.php", $wpDiscuzSubscriptionMessage, $wpDiscuzSubscriptionKey, $wpDiscuzSubscriptionAction);
+        $this->loadSubscriptionTemplate();
+    }
+
+    /**
+     * Includes the subscription page template and stops WordPress from
+     * rendering anything else for this request.
+     */
+    private function loadSubscriptionTemplate() {
+        global $wpDiscuzSubscriptionMessage, $wpDiscuzSubscriptionKey, $wpDiscuzSubscriptionAction;
+        $template = apply_filters("wpdiscuz_subscription_template_path", WPDISCUZ_DIR_PATH . "/themes/unsubscription.php", $wpDiscuzSubscriptionMessage, $wpDiscuzSubscriptionKey, $wpDiscuzSubscriptionAction);
+        if (!$template || !file_exists($template)) {
+            return;
+        }
+        include $template;
+        exit;
     }
 
     public function deleteDataWithEmail() {
@@ -217,7 +240,7 @@ class WpdiscuzHelperEmail implements WpDiscuzConstants {
 
 
         if ($currentUserEmail) {
-            $siteUrl           = site_url();
+            $siteUrl           = home_url();
             $blogTitle         = html_entity_decode(get_option("blogname"), ENT_QUOTES);
             $hashValue         = $this->generateUserActionHash($currentUserEmail);
             $deleteCommentsUrl = $siteUrl . "/wpdiscuzsubscription/deletecomments/?key=$hashValue";

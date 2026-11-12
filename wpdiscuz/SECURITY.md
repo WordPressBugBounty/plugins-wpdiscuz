@@ -4,14 +4,41 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 7.6.75  | :white_check_mark: |
-| < 7.6.75| :x:                |
+| 7.7.0   | :white_check_mark: |
+| < 7.7.0 | :x:                |
 
 ## Reporting a Vulnerability
 
 If you discover a security vulnerability within wpDiscuz, please send an email to info@gvectors.com. All security vulnerabilities will be promptly addressed.
 
 ## Security Fixes
+
+### Stored Cross-Site Scripting via Image URL Conversion in Comments (Fixed in 7.7.0)
+
+**Severity:** High
+**Type:** Stored Cross-Site Scripting (XSS)
+**Affected Component:** Render-time "Image URL Conversion" (`WpdiscuzHelper::makeClickable()` in `utils/class.WpdiscuzHelper.php`), setting Comments > Settings > Content > "Convert links to images" (`enableImageConversion`, on by default)
+**Affected Versions:** All released versions that include the Image URL Conversion feature, up to and including 7.6.75. Fixed in 7.7.0 before its public release.
+
+**Description:**
+When a comment is rendered, `makeClickable()` runs a regular expression over the already-sanitized comment HTML to turn links that end in an image extension into `<img>` tags. The expression could match a link past the boundary of the attribute value it was written in, and the conversion's replacement then left the surrounding markup in a state where text from elsewhere in the comment parsed as live attributes, including an event handler, on a rendered element. The conversion runs after sanitization and its output is not re-filtered, so the result reached the browser intact.
+
+The comment could be submitted by an unauthenticated guest. The script ran without interaction for moderators and administrators viewing the comment while it was pending, and for every visitor once it was approved.
+
+**Fix Applied:**
+1. The URL body of the image-conversion expression is now bounded by `[^\s\"'<>]+`, so a matched link can never cross a quote or an angle bracket and can never consume another tag's delimiters.
+2. The conversion no longer runs inside HTML tags at all. A lookahead (`(?![^<>]*>)`) skips any candidate URL that sits before a tag's closing `>`, so a link written inside an attribute value, whether double-quoted, single-quoted or unquoted, is left untouched instead of having the replacement markup injected into the attribute.
+3. The leading character class, which consumed and silently deleted the character before every converted link, was replaced with a lookbehind (`(?<![\"'])`). The character before a converted link is now preserved, and a link immediately preceded by a quote is still not converted.
+4. Legitimate bare image links in comment text still convert: a plain URL ending in `.jpg`, `.jpeg`, `.png`, `.gif` or `.bmp` becomes an image as before. Two intentional behavior changes: a URL containing a literal apostrophe no longer converts (it stays a plain link), and a URL followed later on the same text run by a bare `>` is skipped; both degrade to showing the link as text.
+
+**Recommended Action:**
+Update to 7.7.0. No settings change or data migration is needed: existing comments are rendered safely by the corrected conversion. Sites that ran an affected version may want to review pending and approved comments that contain a link ending in an image extension inside markup.
+
+**Files Modified:**
+- `utils/class.WpdiscuzHelper.php` - Bounded the URL body in the image-conversion regular expression in `makeClickable()`
+
+**Credit:**
+Reported by an external security researcher.
 
 ### Comment, User and Metadata Cache Files Readable by Unauthenticated Visitors (Fixed in 7.6.75)
 

@@ -1,10 +1,10 @@
 === Comments - wpDiscuz ===
 Contributors: gVectors Team
 Tags: ajax comments, comment form, live comments, comment system, inline comments
-Requires at least: 6.0
+Requires at least: 6.4
 Tested up to: 7.1
-Stable tag: 7.6.75
-Requires PHP: 7.4
+Stable tag: 7.7.0
+Requires PHP: 8.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -202,9 +202,16 @@ Yes. wpDiscuz provides a Comments block for the WordPress block editor, so you c
 
 Please remember to delete all caches and purge CDN after the update.
 
-= Comments - wpDiscuz v7.6.75 - 04.11.2026 =
+= Comments - wpDiscuz v7.7.0 - 12.11.2026 =
 
-* Fixed: Security. On some server setups, the comment cache files could be opened directly in a browser. The cache is now stored securely, and old cache files are cleaned up automatically after the update.
-* Fixed: When moving a comment to another post, the post search could show no results right after the page loaded. Other addon actions that cancel a request in progress work again too.
+* Changed: wpDiscuz now requires PHP 8.0 or newer. PHP 7.4 has not received security fixes since November 2022, and WordPress will not offer this or later versions of wpDiscuz to sites still running PHP 7.
+* Changed: wpDiscuz now requires WordPress 6.4 or newer, because its editor blocks now use features that older versions do not have.
+* Fixed: Security. A specially crafted comment could run JavaScript for moderators viewing it while pending, and for every visitor once it was approved. The "Image URL Conversion" feature no longer converts links inside HTML markup. Reported through Patchstack.
+* Fixed: "Convert links to images" removed the character just before each image link it converted, usually the space after the previous word, and never converted an image link that followed a | character.
+* Fixed: Saving a post in the block editor could fail with "Updating failed. The response is not a valid JSON response." when the post contained an inline feedback question. Posts already affected by this save normally again.
+* Fixed: The wpDiscuz editor blocks and the inline feedback button are updated for the WordPress 7.0 block editor, which shows the editor in an iframe. The button's dialog no longer uses React functions that React 18 deprecated.
+* Fixed: On PHP 8.4 and 8.5, the bundled Google reCAPTCHA client filled the debug log with deprecation notices on every verified comment, and on PHP 8.1 and later it added another notice whenever a check failed.
+* Fixed: The "Delete all my comments", "Cancel subscriptions" and "Unfollow" links from the "Bulk management via email" message, as well as the subscription confirmation and unsubscribe pages, opened the blog page instead of the wpDiscuz page on sites where a page builder such as Elementor Pro Theme Builder provides the archive template.
+* Fixed: The links in the "Bulk management via email" message pointed to a wrong address when WordPress is installed in a subdirectory.
 
 [See the changelog for all versions](https://plugins.svn.wordpress.org/wpdiscuz/trunk/changelog.txt)

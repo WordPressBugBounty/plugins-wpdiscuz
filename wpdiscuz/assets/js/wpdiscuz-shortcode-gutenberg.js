@@ -25,6 +25,7 @@
             )
             );
     blocks.registerBlockType('wpdiscuz/feedback-shortcode', {
+        apiVersion: 3,
         title: 'Feedback Shortcode',
         icon: wpdIcon,
         category: 'text',
@@ -39,16 +40,18 @@
             function onChangeContent(newContent) {
                 props.setAttributes({content: newContent});
             }
+            // apiVersion 2+ blocks must apply the block wrapper props themselves.
+            var blockProps = editor.useBlockProps ? editor.useBlockProps() : {};
             return el(
                     RichText,
-                    {
+                    Object.assign({}, blockProps, {
                         onChange: onChangeContent,
                         value: content
-                    }
+                    })
             );
         },
         save: function (props) {
             return props.attributes.content;
         }
     });
-}(window.wp.blocks, window.wp.editor, window.wp.element));
+}(window.wp.blocks, window.wp.blockEditor || window.wp.editor, window.wp.element));

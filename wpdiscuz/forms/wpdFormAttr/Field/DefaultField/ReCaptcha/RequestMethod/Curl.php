@@ -34,7 +34,7 @@ class Curl {
     /**
      * @see http://php.net/curl_init
      * @param string $url
-     * @return resource cURL handle
+     * @return \CurlHandle|false cURL handle
      */
     public function init($url = null) {
         return curl_init($url);
@@ -42,7 +42,7 @@ class Curl {
 
     /**
      * @see http://php.net/curl_setopt_array
-     * @param resource $ch
+     * @param \CurlHandle $ch
      * @param array $options
      * @return bool
      */
@@ -52,7 +52,7 @@ class Curl {
 
     /**
      * @see http://php.net/curl_exec
-     * @param resource $ch
+     * @param \CurlHandle $ch
      * @return mixed
      */
     public function exec($ch) {
@@ -60,10 +60,12 @@ class Curl {
     }
 
     /**
-     * @see http://php.net/curl_close
-     * @param resource $ch
+     * Kept for API compatibility. Since PHP 8.0 the handle is a \CurlHandle
+     * object that is released as soon as the last reference to it is dropped,
+     * and curl_close() has no effect (it is deprecated since PHP 8.5).
+     * @param \CurlHandle $ch
      */
     public function close($ch) {
-        curl_close($ch);
+        // Nothing to do, see the method description.
     }
 }

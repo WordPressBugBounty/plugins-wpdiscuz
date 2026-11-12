@@ -1,4 +1,7 @@
 <?php
+if (!defined("ABSPATH")) {
+    exit;
+}
 include_once WPDISCUZ_DIR_PATH . "/forms/autoload.php";
 
 use wpdFormAttr\FormConst\wpdFormConst;

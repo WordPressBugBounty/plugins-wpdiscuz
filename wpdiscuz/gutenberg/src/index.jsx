@@ -11,11 +11,7 @@ import {
     Button,
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { useState } from '@wordpress/element';
-import {
-    render,
-    unmountComponentAtNode,
-} from '@wordpress/element';
+import { useState, createRoot } from '@wordpress/element';
 
 const SHORTCODE_NAME = 'wpdiscuz-feedback';
 
@@ -42,14 +38,20 @@ function escapeAttribute(value) {
 function openFeedbackModal({ selectedText, value, onChange }) {
     const container = document.createElement('div');
     document.body.appendChild(container);
+    const root = createRoot(container);
 
     const ModalApp = () => {
         const [question, setQuestion] = useState(selectedText);
         const [opened, setOpened] = useState(false);
 
         const close = () => {
-            unmountComponentAtNode(container);
-            document.body.removeChild(container);
+            // Defer so the root is not unmounted from inside its own event handler.
+            window.setTimeout(() => {
+                root.unmount();
+                if (container.parentNode) {
+                    container.parentNode.removeChild(container);
+                }
+            }, 0);
         };
 
         const insertShortcode = () => {
@@ -105,7 +107,7 @@ function openFeedbackModal({ selectedText, value, onChange }) {
         );
     };
 
-    render(<ModalApp />, container);
+    root.render(<ModalApp />);
 }
 
 /**

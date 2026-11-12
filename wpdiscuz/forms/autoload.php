@@ -1,4 +1,7 @@
 <?php
+if (!defined("ABSPATH")) {
+    exit;
+}
 
 spl_autoload_register(function ($class) {
     if (substr($class, 0, 12) !== "wpdFormAttr\\") {

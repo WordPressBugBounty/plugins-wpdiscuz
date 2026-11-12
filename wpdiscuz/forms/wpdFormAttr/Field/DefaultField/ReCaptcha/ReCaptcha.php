@@ -115,13 +115,43 @@ class ReCaptcha {
     private $requestMethod;
 
     /**
+     * Expected hostname, set by setExpectedHostname()
+     * @var string|null
+     */
+    private $hostname;
+
+    /**
+     * Expected APK package name, set by setExpectedApkPackageName()
+     * @var string|null
+     */
+    private $apkPackageName;
+
+    /**
+     * Expected action, set by setExpectedAction()
+     * @var string|null
+     */
+    private $action;
+
+    /**
+     * Score threshold, set by setScoreThreshold()
+     * @var float|null
+     */
+    private $threshold;
+
+    /**
+     * Challenge timeout in seconds, set by setChallengeTimeout()
+     * @var int|null
+     */
+    private $timeoutSeconds;
+
+    /**
      * Create a configured instance to use the reCAPTCHA service.
      *
      * @param string $secret The shared key between your site and reCAPTCHA.
      * @param RequestMethod $requestMethod method used to send the request. Defaults to POST.
      * @throws \RuntimeException if $secret is invalid
      */
-    public function __construct($secret, RequestMethod $requestMethod = null) {
+    public function __construct($secret, ?RequestMethod $requestMethod = null) {
         if (empty($secret)) {
             throw new \RuntimeException('No secret provided');
         }
@@ -154,15 +184,15 @@ class ReCaptcha {
         $initialResponse  = Response::fromJson($rawResponse);
         $validationErrors = [];
 
-        if (isset($this->hostname) && strcasecmp($this->hostname, $initialResponse->getHostname()) !== 0) {
+        if (isset($this->hostname) && strcasecmp($this->hostname, (string) $initialResponse->getHostname()) !== 0) {
             $validationErrors[] = self::E_HOSTNAME_MISMATCH;
         }
 
-        if (isset($this->apkPackageName) && strcasecmp($this->apkPackageName, $initialResponse->getApkPackageName()) !== 0) {
+        if (isset($this->apkPackageName) && strcasecmp($this->apkPackageName, (string) $initialResponse->getApkPackageName()) !== 0) {
             $validationErrors[] = self::E_APK_PACKAGE_NAME_MISMATCH;
         }
 
-        if (isset($this->action) && strcasecmp($this->action, $initialResponse->getAction()) !== 0) {
+        if (isset($this->action) && strcasecmp($this->action, (string) $initialResponse->getAction()) !== 0) {
             $validationErrors[] = self::E_ACTION_MISMATCH;
         }
 
@@ -171,7 +201,7 @@ class ReCaptcha {
         }
 
         if (isset($this->timeoutSeconds)) {
-            $challengeTs = strtotime($initialResponse->getChallengeTs());
+            $challengeTs = strtotime((string) $initialResponse->getChallengeTs());
 
             if ($challengeTs > 0 && time() - $challengeTs > $this->timeoutSeconds) {
                 $validationErrors[] = self::E_CHALLENGE_TIMEOUT;

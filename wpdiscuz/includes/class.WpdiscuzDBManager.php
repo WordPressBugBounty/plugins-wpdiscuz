@@ -1340,7 +1340,27 @@ class WpdiscuzDBManager implements WpDiscuzConstants {
     /* === /Rebuild Ratings === */
     /* === Feedback Comments === */
 
+    /**
+     * The unique_id column is VARCHAR(15); a longer value would be silently
+     * truncated by MySQL on insert and then never match lookups by the full
+     * value, so every read and write must use the same clamped form.
+     */
+    private function normalizeFeedbackUid($uid) {
+        return substr(trim((string)$uid), 0, 15);
+    }
+
     public function addFeedbackForm($post_id, $uid, $question, $opened, $content) {
+        $uid      = $this->normalizeFeedbackUid($uid);
+        $existing = $this->db->get_row($this->db->prepare("SELECT * FROM `{$this->feedbackForms}` WHERE `unique_id` = %s;", $uid));
+        if ($existing) {
+            // unique_id has a table-wide unique key: a blind INSERT would fail with a
+            // duplicate-key database error that corrupts the JSON of a REST post save.
+            if ((int)$existing->post_id === (int)$post_id) {
+                return $this->updateFeedbackForm($post_id, $uid, $question, $opened, $content);
+            }
+
+            return null;
+        }
         $sql = $this->db->prepare("INSERT INTO `{$this->feedbackForms}` VALUES (NULL,%d,%s,%s,%d,%s);", $post_id, $uid, $question, $opened, $content);
 
         return $this->db->get_var($sql);
@@ -1353,18 +1373,19 @@ class WpdiscuzDBManager implements WpDiscuzConstants {
     }
 
     public function getFeedbackFormByUid($post_id, $uid) {
-        $sql = $this->db->prepare("SELECT * FROM `{$this->feedbackForms}` WHERE `post_id` = %d AND `unique_id` = %s;", $post_id, $uid);
+        $sql = $this->db->prepare("SELECT * FROM `{$this->feedbackForms}` WHERE `post_id` = %d AND `unique_id` = %s;", $post_id, $this->normalizeFeedbackUid($uid));
 
         return $this->db->get_row($sql);
     }
 
     public function updateFeedbackForm($post_id, $uid, $question, $opened, $content) {
-        $sql = $this->db->prepare("UPDATE `{$this->feedbackForms}` SET `question` = %s, `opened` = %d, `content` = %s WHERE `post_id` = %d AND `unique_id` = %s;", $question, $opened, $content, $post_id, $uid);
+        $sql = $this->db->prepare("UPDATE `{$this->feedbackForms}` SET `question` = %s, `opened` = %d, `content` = %s WHERE `post_id` = %d AND `unique_id` = %s;", $question, $opened, $content, $post_id, $this->normalizeFeedbackUid($uid));
 
         return $this->db->get_var($sql);
     }
 
     public function deleteFeedbackForm($post_id, $uid) {
+        $uid = $this->normalizeFeedbackUid($uid);
         if ($form = $this->getFeedbackFormByUid($post_id, $uid)) {
             $sql = $this->db->prepare("DELETE FROM `{$this->feedbackForms}` WHERE `post_id` = %d AND `unique_id` = %s;", $post_id, $uid);
             $this->db->query($sql);

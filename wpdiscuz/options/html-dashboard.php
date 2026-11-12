@@ -352,7 +352,7 @@ if (!defined("ABSPATH")) {
                 </p>
                 <h4 style="margin: 10px 0px 0px;">
                     <?php esc_html_e("Leave a Good Review", "wpdiscuz") ?> &nbsp;
-                    <a href="https://wordpress.org/support/plugin/wpdiscuz/reviews/?filter=5" target="_blank"
+                    <a href="https://wordpress.org/support/plugin/wpdiscuz/reviews/" target="_blank"
                        title="View wpDiscuz Reviews"><span class="dashicons dashicons-star-filled"></span><span
                             class="dashicons dashicons-star-filled"></span><span
                             class="dashicons dashicons-star-filled"></span><span

@@ -1,3 +1,4 @@
+<?php if (!defined("ABSPATH")) { exit; } ?>
 <div id="comments" class="comments-area">
     <div id="wpdcom" class="wpdiscuz_auth wpd-default wpd-layout-1 wpd-comments-closed">
         <div id="wpd-threads" class="wpd-thread-wrapper">

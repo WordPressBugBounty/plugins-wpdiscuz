@@ -281,7 +281,7 @@ class WpdiscuzHelper implements WpDiscuzConstants {
         if (is_ssl() && $this->options->general["commentLinkFilter"] == 1) {
             $hook = "";
         }
-        $ret = preg_replace_callback("#[^\"|\'](https" . $hook . ":\/\/[^\s]+(\.jpe?g|\.png|\.gif|\.bmp))#i", [
+        $ret = preg_replace_callback("#(?<![\"\'])(?![^<>]*>)(https" . $hook . ":\/\/[^\s\"'<>]+(\.jpe?g|\.png|\.gif|\.bmp))#i", [
             $this,
             "replaceUrlToImg"
         ], $ret);
@@ -1306,6 +1306,27 @@ class WpdiscuzHelper implements WpDiscuzConstants {
         return $users;
     }
 
+    /**
+     * The block editor stores double quotes inside block-comment attributes in
+     * the escaped backslash-u0022 form. Decode that escaping so
+     * shortcode_parse_atts() sees real quotes;
+     * otherwise the id and question attributes are parsed mangled (the literal
+     * text u0022... ends up in the unique_id column). Deliberately not gated on
+     * use_block_editor_for_post(): page builders filter that per admin context
+     * (the meta-box-loader request reports false for the same post), and
+     * classic content never contains the escaped sequence anyway, while
+     * content with real quotes fails json_decode and falls through unchanged.
+     */
+    private function unescapeBlockEditorAtts($atts) {
+        $escapedQuote = chr(92) . "u0022"; // the escaped form of a double quote in block-comment attributes
+        if (strpos($atts, $escapedQuote) === false) {
+            return $atts;
+        }
+        $decoded = json_decode('"' . $atts . '"');
+
+        return is_string($decoded) && $decoded !== "" ? $decoded : $atts;
+    }
+
     public function checkFeedbackShortcodes($post_ID, $post_after, $post_before) {
         if (comments_open($post_ID) && ($form = $this->wpdiscuzForm->getForm($post_ID)) && $form->getFormID()) {
             preg_match_all(self::$inlineFormPattern, $post_before->post_content, $matchesBefore, PREG_SET_ORDER);
@@ -1320,6 +1341,7 @@ class WpdiscuzHelper implements WpDiscuzConstants {
                 $defaultAtts       = ["id" => "", "question" => "", "opened" => 0, "content" => ""];
                 foreach ($matchesBefore as $k => $matchBefore) {
                     if (isset($matchBefore[3])) {
+                        $matchBefore[3] = $this->unescapeBlockEditorAtts($matchBefore[3]);
                         $atts = shortcode_parse_atts($matchBefore[3]);
                         $atts = array_merge($defaultAtts, $atts);
                         if (($atts["id"] = trim($atts["id"])) && ($atts["question"] = strip_tags($atts["question"]))) {
@@ -1333,12 +1355,7 @@ class WpdiscuzHelper implements WpDiscuzConstants {
                 }
                 foreach ($matchesAfter as $k => $matchAfter) {
                     if (isset($matchAfter[3])) {
-                        if (function_exists("use_block_editor_for_post") && use_block_editor_for_post($post_ID)) {
-                            $params = json_decode('"' . $matchAfter[3] . '"');
-                            if ($params && isset($params->attrs->id)) {
-                                $matchAfter[3] = $params;
-                            }
-                        }
+                        $matchAfter[3]   = $this->unescapeBlockEditorAtts($matchAfter[3]);
                         $atts            = shortcode_parse_atts($matchAfter[3]);
                         $atts["content"] = $matchAfter[5];
                         $atts            = array_merge($defaultAtts, $atts);
@@ -1386,6 +1403,7 @@ class WpdiscuzHelper implements WpDiscuzConstants {
                 $defaultAtts       = ["id" => "", "question" => "", "opened" => 0, "content" => ""];
                 foreach ($matchesBefore as $k => $matchBefore) {
                     if (isset($matchBefore[3])) {
+                        $matchBefore[3] = $this->unescapeBlockEditorAtts($matchBefore[3]);
                         $matchBefore[3] = str_replace('\"', "'", addslashes($matchBefore[3]));
                         if (preg_match_all(self::$inlineFormAttsPattern, $matchBefore[3], $attsBefore, PREG_SET_ORDER)) {
                             $atts = [];
@@ -1405,13 +1423,8 @@ class WpdiscuzHelper implements WpDiscuzConstants {
                 }
                 foreach ($matchesAfter as $k => $matchAfter) {
                     if (isset($matchAfter[3])) {
+                        $matchAfter[3] = $this->unescapeBlockEditorAtts($matchAfter[3]);
                         $matchAfter[3] = str_replace('\"', "'", addslashes($matchAfter[3]));
-                        if (function_exists("use_block_editor_for_post") && use_block_editor_for_post($post_ID)) {
-                            $params = json_decode('"' . $matchAfter[3] . '"');
-                            if ($params && isset($params->attrs->id)) {
-                                $matchAfter[3] = json_decode('"' . $matchAfter[3] . '"');
-                            }
-                        }
                         if (preg_match_all(self::$inlineFormAttsPattern, $matchAfter[3], $attsAfter, PREG_SET_ORDER)) {
                             $atts = [];
                             foreach ($attsAfter as $k1 => $attrAfter) {
