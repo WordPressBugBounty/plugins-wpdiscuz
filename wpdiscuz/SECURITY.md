@@ -4,14 +4,193 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 7.7.0   | :white_check_mark: |
-| < 7.7.0 | :x:                |
+| 7.7.1   | :white_check_mark: |
+| < 7.7.1 | :x:                |
 
 ## Reporting a Vulnerability
 
 If you discover a security vulnerability within wpDiscuz, please send an email to info@gvectors.com. All security vulnerabilities will be promptly addressed.
 
 ## Security Fixes
+
+### Stored Cross-Site Scripting via Custom Text Area Comment Form Fields (Fixed in 7.7.1)
+
+**Severity:** High
+**Type:** Stored Cross-Site Scripting (XSS)
+**Affected Component:** Rendering of custom "Text Area" comment form fields (`TextAreaField::frontHtml()` in `forms/wpdFormAttr/Field/TextAreaField.php`), added through the form builder in Comments > Forms; the bundled lity lightbox (`assets/third-party/lity/`)
+**Affected Versions:** All released versions with custom comment form fields, up to and including 7.7.0. Only sites where an administrator has added at least one custom Text Area field to a comment form are affected.
+
+**Description:**
+The value a commenter typed into a custom Text Area field was rendered on the comment through an HTML allow-list (`wp_kses()` with the "post" rules) instead of being output as plain text. A crafted field value that was accepted when the comment was submitted could therefore be rendered as live markup, including attributes that the bundled lightbox script reacts to. Depending on the field's visibility settings the value could be submitted by a guest without an account. The script ran for everyone viewing the comment once it was displayed, including moderators and administrators.
+
+**Fix Applied:**
+1. Custom Text Area field values are now output as text. The stored value is escaped with `esc_html()` before line breaks are converted and before the `wpdiscuz_custom_field_textarea` filter runs, so a field value can no longer become markup. The filter still receives the escaped text, so listeners that add their own trusted markup keep working.
+2. The bundled lity lightbox only opens inline targets referenced by a plain element id when triggered from an element attribute, and no longer reads options from the triggering element, so an attribute value can neither reach the lightbox's HTML parser nor make it fall back to framing the page.
+
+**Recommended Action:**
+Update to 7.7.1. No settings change or data migration is needed: values already stored by an affected version are rendered safely by the corrected output.
+
+**Files Modified:**
+- `forms/wpdFormAttr/Field/TextAreaField.php` - Output the field value as escaped text in `frontHtml()`
+- `assets/third-party/lity/lity.js`, `assets/third-party/lity/lity.min.js`, `assets/js/wpdiscuz-combo.min.js`, `assets/js/wpdiscuz-combo-no_quill.min.js` - Restricted attribute-driven lightbox targets to inline element ids and stopped reading options from the triggering element
+
+**Credit:**
+Reported through Wordfence.
+
+### Stored Cross-Site Scripting via Crafted Span Ids in Comments (Fixed in 7.7.1)
+
+**Severity:** High
+**Type:** Stored Cross-Site Scripting (XSS)
+**Affected Component:** The comment HTML allow-list (`WpdiscuzHelper::filterKses()` in `utils/class.WpdiscuzHelper.php`), the user-settings modal opener (`assets/js/wpdiscuz-user-content.js`) and the reply form builder (`getUniqueID()` / `cloneSecondaryForm()` in `assets/js/wpdiscuz.js`)
+**Affected Versions:** All released versions up to and including 7.7.0, with guest commenting enabled (the default). Approval of the comment is not required: moderators see pending comments on the post.
+
+**Description:**
+The allow-list applied to comments from users without the `unfiltered_html` capability accepted the `id`, `title` and `contenteditable` attributes on `<span>` elements. wpDiscuz's own scripts look up some of their elements by id and by class, so a comment could contain a span with the id of the hidden anchor that is clicked to open the user-settings modal, nested in a fake comment wrapper whose id held HTML. When anyone clicked the user-settings icon, wpDiscuz clicked the crafted span, the reply handler read the fake wrapper's id, and the reply form template built from it was inserted as HTML, which ran the planted script in the viewer's browser.
+
+**Fix Applied:**
+1. Comment spans keep `class` and `data-name`. When the comment is saved, the HTML parser decodes class attributes before removing the reserved class names. The prefix list and the classes the editor may keep are filterable through `wpdiscuz_reserved_class_prefixes` and `wpdiscuz_allowed_content_classes`.
+2. The scripts accept a comment id only in its own `number_number` form. Any other value, including one coming from a comment stored by an earlier version, is discarded before it reaches a selector or the reply form template.
+3. The user-settings modal is opened directly by the script. The hidden footer anchor was removed, so no element is clicked by id any more.
+
+**Recommended Action:**
+Update to 7.7.1. Comments stored by an earlier version are handled safely by the corrected scripts; no data migration is needed.
+
+**Files Modified:**
+- `utils/class.WpdiscuzHelper.php` - Removed `id`, `title` and `contenteditable` from the span allow-list; strip reserved class names from comment markup (`stripReservedClasses()`)
+- `assets/js/wpdiscuz.js`, `assets/js/wpdiscuz.min.js` - Validate the comment id read from the markup before it is used
+- `assets/js/wpdiscuz-user-content.js`, `assets/js/wpdiscuz-user-content.min.js`, `class.WpdiscuzCore.php` - Open the modal directly and drop the footer anchor
+- `assets/js/wpdiscuz-combo.min.js`, `assets/js/wpdiscuz-combo-no_quill.min.js` - Rebuilt bundles
+
+**Credit:**
+Reported through Wordfence.
+
+### Stored Cross-Site Scripting via the Attachment Lightbox Title in Comments (Fixed in 7.7.1)
+
+**Severity:** High
+**Type:** Stored Cross-Site Scripting (XSS)
+**Affected Component:** Media Uploader lightbox initialisation (`assets/js/wpdiscuz-mu-frontend.js`, `assets/js/wpdiscuz-mu-backend.js`, `assets/js/wpdiscuz-options.js`) with the bundled Colorbox library; the comment HTML allow-list
+**Affected Versions:** All released versions up to and including 7.7.0, with Media Uploader and its "Lightbox" option enabled (the default).
+
+**Description:**
+The lightbox was bound to every element carrying the `wmu-lightbox` class anywhere on the page, and the comment allow-list accepted a `title` attribute on `<span>` elements. Colorbox prints an element's title into the lightbox as HTML. A comment containing a span with that class and a title holding HTML therefore ran the planted script in the browser of anyone who clicked the span, including moderators and administrators.
+
+**Fix Applied:**
+1. The lightbox is bound only to the image links inside wpDiscuz's own attachment markup, never to a class written into a comment.
+2. The lightbox prints no title.
+3. The `title` attribute is no longer accepted on comment spans (see the previous entry).
+
+**Recommended Action:**
+Update to 7.7.1. No settings change is needed.
+
+**Files Modified:**
+- `assets/js/wpdiscuz-mu-frontend.js`, `assets/js/wpdiscuz-mu-frontend.min.js`, `assets/js/wpdiscuz-mu-backend.js`, `assets/js/wpdiscuz-options.js` - Scoped the lightbox selector and disabled the title
+- `assets/js/wpdiscuz-combo.min.js`, `assets/js/wpdiscuz-combo-no_quill.min.js` - Rebuilt bundles
+
+**Credit:**
+Reported through Wordfence.
+
+### Shortcode Execution in Comments (Fixed in 7.7.1)
+
+**Severity:** High
+**Type:** Stored Cross-Site Scripting (XSS) through shortcode output; execution of arbitrary registered shortcodes
+**Affected Component:** The comment shortcode filter (`WpdiscuzHelper::doShortcode()` in `utils/class.WpdiscuzHelper.php`)
+**Affected Versions:** All released versions up to and including 7.7.0, when the "Enable WordPress Shortcodes in Comment Content" option is on (it is off by default). The comment has to be approved.
+
+**Description:**
+With the option on, wpDiscuz ran `do_shortcode()` over every comment it rendered. The comment HTML allow-list removes tags but leaves `[shortcode]` text untouched, so a guest could place any shortcode registered by any plugin or theme in a comment. Once a moderator approved the comment, the shortcode ran for every visitor, and whatever HTML it produced was printed without further filtering. A shortcode that prints HTML built from its attributes, or one that executes administrator-defined code snippets, therefore let a guest run script in every visitor's browser.
+
+**Fix Applied:**
+1. Unrestricted expansion requires a body hash recorded on save with both the comment author and the person who wrote that revision. Both users must have the `unfiltered_html` capability on save and display.
+2. For other comment revisions, only shortcodes allowed by the `wpdiscuz_comment_shortcodes` filter expand. The default list is empty. `wp_kses_post()` filters the assembled HTML, including output from shortcode hooks.
+3. The option's description now states this.
+
+**Recommended Action:**
+Update to 7.7.1. Existing comments without a saved writer record use the same filtered allowlist as other restricted comments. Sites can allow individual tags through `wpdiscuz_comment_shortcodes` when they need them. When an allowed shortcode expands, the whole comment is filtered like post content, so an administrator comment saved before 7.7.1 that mixes such a shortcode with an iframe or other post-only markup loses that markup until it is saved again.
+
+**Files Modified:**
+- `utils/class.WpdiscuzHelper.php` - Record the saved body and writer, check capabilities, apply the allowlist and filter the output
+- `class.WpdiscuzCore.php`, `themes/default/class.WpdiscuzWalker.php` - Identify the saved body before formatting
+- `options/class.WpdiscuzOptions.php` - Option description
+
+**Credit:**
+Reported through Wordfence.
+
+### Guest Comment Edit Authorization Bypass (Fixed in 7.7.1)
+
+**Severity:** Medium
+**Type:** Insecure Direct Object Reference (IDOR) / authorization bypass through a user-controlled key
+**Affected Component:** Guest comment ownership check (`WpdiscuzHelper::canUserEditComment()` in `utils/class.WpdiscuzHelper.php`), used by the `wpdEditComment` and `wpdSaveEditedComment` AJAX actions and by attachment removal
+**Affected Versions:** All released versions up to and including 7.7.0, with guest commenting and comment editing enabled (both default; the edit window is 15 minutes by default).
+
+**Description:**
+A guest was recognised as the author of a comment when the `comment_author_email_<hash>` cookie matched the comment's email address and the request came from the comment's IP address. The cookie is plain text the browser can set to any value, and the address is shared by everyone behind the same router, office network, campus network or carrier NAT. Anyone on such a network who knew a commenter's email address could open that guest's comment in the edit form and overwrite it while the edit window was open.
+
+**Fix Applied:**
+1. When a guest comment is posted, wpDiscuz generates a random secret, stores its keyed hash with the comment and gives the secret to the commenter's browser in an `HttpOnly`, `SameSite=Lax` cookie (`wpdiscuz_guest_edit_<hash>`, 30 days, filterable through `wpdiscuz_guest_edit_cookie_lifetime`). Scripts on the page cannot read it, and other visitors never receive it.
+2. Editing a guest comment, and removing its attachments, now requires that secret in addition to the email cookie and the matching IP address.
+3. A guest who declines cookies through the Cookies Consent form field does not receive the secret: the field clears the cookie and stops the secret from being issued for that comment through the `wpdiscuz_remember_guest_comment` filter. A secret already present in the browser is reused only when it already proves a comment with the same email address, so a value planted by someone else never becomes the commenter's secret.
+
+**Recommended Action:**
+Update to 7.7.1. Guest comments posted before the update carry no secret and can no longer be edited by their guest authors; moderators can still edit them.
+
+**Files Modified:**
+- `utils/class.WpdiscuzHelper.php` - Issue the secret on `comment_post` (`rememberGuestComment()`) and require it in `canUserEditComment()`
+- `includes/interface.WpDiscuzConstants.php` - New comment meta key
+- `forms/wpdFormAttr/Field/CookiesConsent.php` - Drop the secret cookie when cookies are declined
+
+**Credit:**
+Reported through Wordfence.
+
+### Guest Identity Spoofing through the Email Cookie (Fixed in 7.7.1)
+
+**Severity:** Medium
+**Type:** Improper authentication of guests / information disclosure / unsolicited email
+**Affected Component:** `WpdiscuzHelper::wpdGetInfo()`, `getActivityPage()`, `getSubscriptionsPage()`, `WpdiscuzHelperAjax::guestAction()` and the subscription page template, which read the guest's identity from the `comment_author_email_<hash>` cookie
+**Affected Versions:** All released versions up to and including 7.7.0.
+
+**Description:**
+The "My Content and Settings" window treated the plain-text `comment_author_email_<hash>` cookie as proof of who the guest was. Anyone could set that cookie to another person's address and then read that guest's comment activity, including comments still awaiting moderation, and their subscription list, and ask the site to email deletion links to that address, which let an anonymous visitor make the site send mail to any address at will.
+
+**Fix Applied:**
+Guest Activity queries and counts require the hash attached to each comment from the browser's comment token. Email-wide actions require a separate mailbox session. wpDiscuz emails a rate-limited, single-use link that expires after 15 minutes. Confirming it issues a one-day session in the confirming browser. The verification, confirmation and "clear my data" forms are accepted only from same-origin requests, because the nonce of a logged-out visitor is shared by every visitor. `WpdiscuzHelper::getVerifiedGuestEmail()` and `getMailboxVerifiedGuestEmail()` return the email from that session.
+
+**Recommended Action:**
+Update to 7.7.1 and the matching releases of add-ons that read the email cookie. Guests can confirm their email in My Content and Settings to view subscriptions and request deletion links. Activity uses comments saved with the token in the current browser. Existing unsubscribe links in notification emails still work. The comment thread's pending-comment behavior follows WordPress core separately from Activity.
+
+**Files Modified:**
+- `utils/class.WpdiscuzHelper.php` - Mailbox sessions and guest Activity scope
+- `utils/layouts/activity/`, `utils/layouts/guest-settings.php` - Comment-token Activity and guest verification forms
+- `utils/class.WpdiscuzHelperAjax.php` - `guestAction()`
+- `utils/class.WpdiscuzHelperEmail.php`, `themes/unsubscription.php` - Guest email confirmation and email-wide actions
+
+**Credit:**
+Found during the internal review that followed the Wordfence reports.
+
+### Stored Cross-Site Scripting via User Mentions in Comments (Fixed in 7.7.1)
+
+**Severity:** High
+**Type:** Stored Cross-Site Scripting (XSS)
+**Affected Component:** Render-time user mention expansion (`WpdiscuzHelper::userMentioning()` in `utils/class.WpdiscuzHelper.php`), setting Comments > Settings > Subscription and Postmatic > "Enable @mentioning" (`enableUserMentioning`)
+**Affected Versions:** All released versions with the user mention feature, up to and including 7.7.0.
+
+**Description:**
+When a comment is rendered, `userMentioning()` looks for `@nicename` tokens in the already-sanitized comment HTML and replaces each one with a link to the mentioned user's profile that shows the user's display name. The display name and the profile URL were inserted without escaping, and the replacement ran over the whole HTML, including attribute values. WordPress stores display names with angle brackets encoded but leaves quotes intact, so a user who put a quote and an event-handler attribute in their display name, and was then mentioned inside an attribute value, could close that attribute and add live attributes to the surrounding element. A mention ends up inside an attribute whenever a comment contains a link whose URL has the `@nicename` in it; WordPress itself turns a bare URL into such a link before the mention expansion runs, so no HTML in the comment was needed.
+
+The display name could be set by any logged-in user who can edit their own profile (Subscriber). The script ran for moderators and administrators viewing the comment while it was pending, and for every visitor once it was approved.
+
+**Fix Applied:**
+1. The mentioned user's display name is now escaped with `esc_html()` and the profile URL with `esc_url()` in every variant of the generated markup (profile link, and the plain `<span>` fallbacks).
+2. Mentions are no longer expanded inside HTML markup. The comment HTML is split into tags and text with `wp_html_split()`, and the replacement runs over the text parts only, so a `@nicename` inside an attribute value such as `href`, `title` or `cite` is left as it is.
+3. The replacement uses `preg_replace_callback()` with a `preg_quote()`-escaped pattern, so neither the nicename nor the display name is interpreted as a regular expression or as a replacement back-reference.
+
+**Recommended Action:**
+Update to 7.7.1. No settings change or data migration is needed: existing comments are rendered safely by the corrected expansion. Sites that ran an affected version may want to review the display names of recently registered users for quote characters and attribute-like text.
+
+**Files Modified:**
+- `utils/class.WpdiscuzHelper.php` - Escaped the mention markup and limited the expansion to text nodes in `userMentioning()`
+
+**Credit:**
+Reported through Patchstack.
 
 ### Stored Cross-Site Scripting via Image URL Conversion in Comments (Fixed in 7.7.0)
 
@@ -52,7 +231,7 @@ The comment cache was written to `wp-content/uploads/wpdiscuz/cache/comments/<po
 
 The comment and extra cache file names were derived with `md5()` from values a visitor already knows (the viewer's role set, the sort order, the page number and the parent comment ID), so for a guest with default settings the name was the same on every site. The comment cache held serialized `WP_Comment` objects, including email addresses, IP addresses and user agents for cached comments. The extra cache held comment metadata, including metadata stored by other plugins.
 
-The author cache held serialized `WP_User` objects, including usernames, email addresses and `user_activation_key` data. Its file name was derived from the user ID, comment email address and comment author name, all available in the comment cache. With avatars enabled in both wpDiscuz and WordPress (the defaults), the existing avatar code removed `user_pass` before caching, but also placed the comment object, including its IP address, in the author cache. If avatars were disabled in either setting, password hashes were cached as well. Exposure was limited to data present in generated cache files; it does not establish that a particular site was accessed or exploited.
+The author cache held serialized `WP_User` objects, including usernames, email addresses and `user_activation_key` data. Its file name was derived from the user ID, comment email address and comment author name, all available in the comment cache. In affected releases before 7.6.31, the author cache could contain password hashes regardless of avatar settings. From 7.6.31 through 7.6.74, wpDiscuz removed `user_pass` only when avatars were enabled in both wpDiscuz and WordPress. That avatar path also placed the comment object, including its IP address, in the author cache. Exposure was limited to data present in generated cache files; it does not establish that a particular site was accessed or exploited.
 
 **Fix Applied:**
 1. Cache files are now stored under `wp-content/uploads/wpdiscuz/cache/<key>/`, where `<key>` is 32 hex characters derived with HMAC-SHA256 from the site's authentication salt. The path can no longer be guessed, and it changes when the salts are rotated.
@@ -62,10 +241,14 @@ The author cache held serialized `WP_User` objects, including usernames, email a
 5. Each request that initializes wpDiscuz checks for the old `cache/comments/` and `cache/users/` directories, even when caching is disabled or the installed version is already current. Each tree is renamed to a `cache/legacy-comments-<random>/` or `cache/legacy-users-<random>/` directory with 128 bits of randomness, immediately removing its predictable URL without traversing its contents. Its own access rules move with it. Cleanup writes protection only in the existing cache parent, without creating the live cache-key directory under a command-line user's ownership.
 6. WordPress cron deletes retired trees in batches limited to 250 entries and a two-second time budget, scheduling further batches while files remain. Retired trees can be deleted even when the parent access rule is unwritable; each tree's own `.htaccess` is retained until its other contents have been removed. If a rename fails, the job retries it and can remove the original tree in the same bounded batches, only after verifying the parent access rule. Failed frontend attempts are throttled to once per hour and show an administrator notice while predictable paths remain. An hourly check of retired directory names recovers missing jobs after reactivation or a restore. Its next scan time is kept in an autoloaded option to avoid a permanent transient lookup query, and cache contents are never walked during this check.
 
+7. (7.7.1) On hosts such as WordPress VIP, the uploads filesystem cannot list or rename folders. wpDiscuz retires the old cleanup jobs on those hosts and runs a partial cleanup in short background batches. Files from deleted or changed records, older settings or other views may remain. The notice asks the administrator to contact the host for full cleanup and reports how many deletion requests returned success. Dismissing the notice leaves the pass running. Each checkpoint stores the stage and cursor together, and the pass and its notice are scoped to the uploads path and the VIP environment, where applicable. Repeated database errors cause the pass to retry hourly. From 7.7.1 on, wpDiscuz records the earliest version it knows for the site: the installed version on a new site, otherwise the version updated from. Uninstalling keeps that record, because the cache folder cannot be removed on such hosts and a later reinstall must not pass for a new site. A record of 7.7.1 or later skips the pass, a record older than 7.6.75 requires it, and for 7.6.75 or 7.7.0, which wrote no plaintext caches but may have followed a version that did, as for sites without a record, wpDiscuz checks the age of the oldest form and whether any comment predates 7.6.75. An update directly from a version older than 7.6.75 still requires the pass on hosts without folder listing. A site created on a pinned pre-7.6.75 release and upgraded through 7.6.75 or 7.7.0 may be skipped if its forms and comments are newer than the release. Ask the host to check such sites too. wpDiscuz turns off its file cache on remote stream-wrapper uploads. For directory-based cleanup, the per-minute job falls back to hourly retries after ten passes without a deletion.
+
 **Recommended Action:**
 Update to 7.6.75 and make a request that loads WordPress on each affected site; a response served entirely from a page cache does not run cleanup. No caching setting change is needed. Keep WordPress cron running so files moved out of their predictable locations are deleted in the background. If wpDiscuz reports that old files could not be removed, ask the hosting provider to remove the legacy directories from that site's uploads directory. Also remove any publicly accessible legacy copies in offloaded storage or a CDN.
 
-On sites that served the cache files publicly, cached commenters' email addresses, IP addresses, user agents, registered usernames and comment metadata may have been exposed. If avatars were disabled in either wpDiscuz or WordPress while those caches were generated, password hashes of cached registered commenters may also have been exposed; consider asking those users to change their passwords. This report does not establish that any particular site's files were downloaded.
+On sites that served the cache files publicly, cached commenters' email addresses, IP addresses, user agents, registered usernames and comment metadata may have been exposed. Password hashes of cached registered commenters may also have been exposed if the files were generated on an affected release before 7.6.31, or on 7.6.31 through 7.6.74 with avatars disabled in either wpDiscuz or WordPress. Consider asking those users to change their passwords. This report does not establish that any particular site's files were downloaded.
+
+On WordPress VIP and other hosts that keep uploads in a remote object store, update to 7.7.1 or later. Ask VIP Support or your hosting provider to remove the legacy `wpdiscuz/cache/comments` and `wpdiscuz/cache/users` folders from the site's uploads storage and purge any copies cached at the CDN edge. Ask the host as soon as you learn that the site may have legacy files, and again after a restore that may bring those files back. The automatic pass may take days or weeks on a large site and covers only a subset of the legacy files.
 
 On nginx, also deny web access to the cache directory in the server configuration. For a site using the standard uploads URL:
 

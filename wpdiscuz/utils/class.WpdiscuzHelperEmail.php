@@ -32,9 +32,146 @@ class WpdiscuzHelperEmail implements WpDiscuzConstants {
         add_action("wp_ajax_nopriv_wpdCheckNotificationType", [$this, "checkNotificationType"]);
         add_action("wp_ajax_wpdiscuzDeleteDataWithEmail", [$this, "deleteDataWithEmail"]);
         add_action("wp_ajax_nopriv_wpdiscuzDeleteDataWithEmail", [$this, "deleteDataWithEmail"]);
+        add_action("admin_post_nopriv_" . self::ACTION_REQUEST_GUEST_EMAIL, [$this, "requestGuestEmailVerification"]);
+        add_action("admin_post_nopriv_" . self::ACTION_VERIFY_GUEST_EMAIL, [$this, "verifyGuestEmail"]);
+        add_action("admin_post_nopriv_" . self::ACTION_FORGET_GUEST_DATA, [$this, "forgetGuestData"]);
+        foreach ([self::ACTION_REQUEST_GUEST_EMAIL, self::ACTION_VERIFY_GUEST_EMAIL, self::ACTION_FORGET_GUEST_DATA] as $guestAction) {
+            add_action("admin_post_" . $guestAction, [$this, "guestEmailActionWhileLoggedIn"]);
+        }
         add_action("comment_post", [$this, "notificationFromDashboard"], 10, 2);
         add_action("template_redirect", [$this, "subscriptionRequestsActions"]);
         add_filter("query_vars", [$this, "addQueryVars"]);
+    }
+
+    public function requestGuestEmailVerification() {
+        if (($_SERVER["REQUEST_METHOD"] ?? "") !== "POST") {
+            wp_die(esc_html__("Submit the verification form to request a link.", "wpdiscuz"), "", ["response" => 405]);
+        }
+        check_admin_referer(self::ACTION_REQUEST_GUEST_EMAIL, "wpdiscuz_guest_email_nonce");
+        $this->requireSameOriginPost();
+        $email = isset($_POST["email"]) && is_string($_POST["email"]) ? trim(wp_unslash($_POST["email"])) : "";
+        if (strlen($email) > 254 || !is_email($email)) {
+            wp_die(esc_html__("Enter a valid email address.", "wpdiscuz"), "", ["response" => 400]);
+        }
+        $postId = isset($_POST["postId"]) && is_scalar($_POST["postId"]) ? absint($_POST["postId"]) : 0;
+        if ($this->canSendGuestVerification($email)) {
+            $token = bin2hex(random_bytes(32));
+            $key   = $this->guestVerificationKey($token);
+            if (set_transient($key, ["email" => $email, "post_id" => $postId], 15 * MINUTE_IN_SECONDS)) {
+                $url = add_query_arg(["action" => self::ACTION_VERIFY_GUEST_EMAIL, "token" => $token], admin_url("admin-post.php"));
+                $message = __("Open this link and confirm your email address to manage your guest subscriptions and other email-based settings. The link expires after 15 minutes.", "wpdiscuz");
+                if (!wp_mail($email, __("Confirm your comment email address", "wpdiscuz"), $message . "\n\n" . esc_url_raw($url))) {
+                    delete_transient($key);
+                }
+            }
+        }
+
+        $message = esc_html__("If a verification link can be sent, it will arrive by email shortly.", "wpdiscuz");
+        $message .= " <a href='" . esc_url($this->guestVerificationReturnUrl($postId)) . "'>" . esc_html__("Return to the site", "wpdiscuz") . "</a>";
+        wp_die($message, "", ["response" => 200]);
+    }
+
+    private function canSendGuestVerification($email) {
+        $salt       = wp_salt("auth");
+        $addressKey = "wpdiscuz_mailbox_address_" . hash_hmac("sha256", strtolower($email), $salt);
+        $ipKey      = "wpdiscuz_mailbox_ip_" . hash_hmac("sha256", (string)WpdiscuzHelper::getRealIPAddr(), $salt);
+        $attempts   = (int)get_transient($ipKey);
+        if ($attempts >= 5 || get_transient($addressKey) !== false) {
+            return false;
+        }
+        return set_transient($ipKey, $attempts + 1, 15 * MINUTE_IN_SECONDS)
+            && set_transient($addressKey, 1, 5 * MINUTE_IN_SECONDS);
+    }
+
+    private function guestVerificationKey($token) {
+        if (!is_string($token) || !preg_match('/\A[a-f0-9]{64}\z/', $token)) {
+            return "";
+        }
+        return "wpdiscuz_mailbox_challenge_" . hash_hmac("sha256", $token, wp_salt("auth"));
+    }
+
+    public function verifyGuestEmail() {
+        nocache_headers();
+        header("Referrer-Policy: no-referrer");
+        $method = $_SERVER["REQUEST_METHOD"] ?? "";
+        $expired = esc_html__("This verification link is invalid or has expired. Request a new link from My Content and Settings.", "wpdiscuz");
+        if ($method === "POST") {
+            $token = $_POST["token"] ?? "";
+            check_admin_referer(self::ACTION_VERIFY_GUEST_EMAIL . "_" . $this->guestVerificationKey($token), "wpdiscuz_guest_confirm_nonce");
+            $this->requireSameOriginPost();
+        } elseif ($method === "GET") {
+            // Opening the link shows the form. Only a same-origin, nonce-checked POST can consume the link.
+            $token = $_GET["token"] ?? ""; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The link contains a random, expiring token.
+        } else {
+            wp_die($expired, "", ["response" => 405]);
+        }
+        $key = $this->guestVerificationKey($token);
+        $challenge = $key ? get_transient($key) : false;
+        if (!is_array($challenge) || empty($challenge["email"])) {
+            wp_die($expired, "", ["response" => 400]);
+        }
+        if ($method === "POST") {
+            // Only the request that consumes the challenge may issue a session.
+            if (!delete_transient($key) || !$this->helper->startGuestMailboxSession($challenge["email"])) {
+                wp_die($expired, "", ["response" => 400]);
+            }
+            wp_safe_redirect($this->guestVerificationReturnUrl($challenge["post_id"]), 303);
+            exit;
+        }
+
+        $form = "<p>" . sprintf(esc_html__("Confirm %s for guest settings in this browser.", "wpdiscuz"), esc_html($challenge["email"])) . "</p>";
+        $form .= "<form method='post' action='" . esc_url(admin_url("admin-post.php")) . "'>";
+        $form .= "<input type='hidden' name='action' value='" . esc_attr(self::ACTION_VERIFY_GUEST_EMAIL) . "'>";
+        $form .= "<input type='hidden' name='token' value='" . esc_attr($token) . "'>";
+        $form .= wp_nonce_field(self::ACTION_VERIFY_GUEST_EMAIL . "_" . $key, "wpdiscuz_guest_confirm_nonce", false, false);
+        $form .= "<button type='submit'>" . esc_html__("Confirm email address", "wpdiscuz") . "</button></form>";
+        wp_die($form, "", ["response" => 200]);
+    }
+
+    public function forgetGuestData() {
+        if (($_SERVER["REQUEST_METHOD"] ?? "") !== "POST") {
+            wp_die(esc_html__("Submit the guest settings form to clear your cookies.", "wpdiscuz"), "", ["response" => 405]);
+        }
+        check_admin_referer(self::ACTION_FORGET_GUEST_DATA, "wpdiscuz_forget_guest_nonce");
+        $this->requireSameOriginPost();
+        $this->helper->forgetGuestData();
+        $postId = isset($_POST["postId"]) && is_scalar($_POST["postId"]) ? absint($_POST["postId"]) : 0;
+        wp_safe_redirect($this->guestVerificationReturnUrl($postId), 303);
+        exit;
+    }
+
+    /**
+     * Logged-out nonces are the same for every visitor, so the guest forms are also bound to the
+     * site: a form posted from another site carries a foreign Origin or Referer and is refused,
+     * and so is a post that carries neither header.
+     */
+    private function requireSameOriginPost() {
+        $siteHosts = array_filter([
+            strtolower((string)parse_url(home_url(), PHP_URL_HOST)),
+            strtolower((string)parse_url(site_url(), PHP_URL_HOST)),
+        ]);
+        foreach (["HTTP_ORIGIN", "HTTP_REFERER"] as $header) {
+            if (empty($_SERVER[$header]) || !is_string($_SERVER[$header])) {
+                continue;
+            }
+            $host = strtolower((string)parse_url($_SERVER[$header], PHP_URL_HOST));
+            if ($host !== "" && in_array($host, $siteHosts, true)) {
+                return;
+            }
+            break;
+        }
+        wp_die(esc_html__("The request did not come from this site.", "wpdiscuz"), "", ["response" => 403]);
+    }
+
+    public function guestEmailActionWhileLoggedIn() {
+        $message = esc_html__("You are logged in. Guest email settings apply only to visitors without an account; log out to use this link.", "wpdiscuz");
+        $message .= " <a href='" . esc_url(home_url("/")) . "'>" . esc_html__("Return to the site", "wpdiscuz") . "</a>";
+        wp_die($message, "", ["response" => 403]);
+    }
+
+    private function guestVerificationReturnUrl($postId) {
+        $post = $postId ? get_post($postId) : null;
+        return $post && is_post_publicly_viewable($post) ? get_permalink($post) : home_url("/");
     }
 
     public function addSubscriptionRewriteRule() {
@@ -235,7 +372,7 @@ class WpdiscuzHelperEmail implements WpDiscuzConstants {
             $currentUserEmail = $currentUser->user_email;
             $isGuest          = false;
         } else {
-            $currentUserEmail = isset($_COOKIE["comment_author_email_" . COOKIEHASH]) ? sanitize_email($_COOKIE["comment_author_email_" . COOKIEHASH]) : "";
+            $currentUserEmail = $this->helper->getVerifiedGuestEmail();
         }
 
 
@@ -434,6 +571,9 @@ class WpdiscuzHelperEmail implements WpDiscuzConstants {
     public function emailSender($emailData, $commentId, $subject, $message, $subscriptionType) {
         global $wp_rewrite;
         $comment    = get_comment($commentId);
+        if (!$comment || !WpdiscuzHelper::isCommentTypeShown($comment)) {
+            return;
+        }
         $postId     = $comment->comment_post_ID;
         $post       = get_post($postId);
         $postAuthor = get_userdata($post->post_author);
@@ -554,7 +694,7 @@ class WpdiscuzHelperEmail implements WpDiscuzConstants {
         $comment   = get_comment($commentId);
         $commentIp = WpdiscuzHelper::getRealIPAddr();
 
-        if (!($comment instanceof WP_Comment)) {
+        if (!($comment instanceof WP_Comment) || !WpdiscuzHelper::isCommentTypeShown($comment)) {
             wp_send_json([
                 "success" => false,
                 "message" => __("The comment does not exist", "wpdiscuz"),
@@ -757,7 +897,7 @@ class WpdiscuzHelperEmail implements WpDiscuzConstants {
      * @param $comment  WP_Comment
      */
     public function notifyOnApproving($comment) {
-        if ($comment) {
+        if ($comment && WpdiscuzHelper::isCommentTypeShown($comment)) {
             $wpdiscuz       = wpDiscuz();
             $isLoadWpdiscuz = false;
             $post           = get_post($comment->comment_post_ID);
@@ -877,8 +1017,11 @@ class WpdiscuzHelperEmail implements WpDiscuzConstants {
     }
 
     public function notifyFollowers($postId, $commentId, $email) {
-        $followersData    = $this->dbManager->getUserFollowers($email);
         $comment          = get_comment($commentId);
+        if (!$comment || !WpdiscuzHelper::isCommentTypeShown($comment)) {
+            return;
+        }
+        $followersData    = $this->dbManager->getUserFollowers($email);
         $post             = get_post($comment->comment_post_ID);
         $postAuthor       = get_userdata($post->post_author);
         $moderationNotify = get_option("moderation_notify");

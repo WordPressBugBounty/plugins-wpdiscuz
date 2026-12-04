@@ -1,0 +1,94 @@
+/* gVectors News Module — admin notices */
+.gvectors-news-notice {
+	position: relative;
+	padding-right: 38px;
+}
+
+.gvectors-news-notice .notice-dismiss {
+	position: absolute;
+	top: 0;
+	right: 1px;
+	border: none;
+	margin: 0;
+	padding: 9px;
+	background: none;
+	color: #787c82;
+	cursor: pointer;
+}
+
+.gvectors-news-notice .notice-dismiss:before {
+	background: none;
+	color: #787c82;
+	content: "\f153";
+	display: block;
+	font: normal 16px/20px dashicons;
+	speak: never;
+	height: 20px;
+	text-align: center;
+	width: 20px;
+	-webkit-font-smoothing: antialiased;
+}
+
+.gvectors-news-notice .notice-dismiss:hover:before,
+.gvectors-news-notice .notice-dismiss:focus:before {
+	color: #d63638;
+}
+
+.gvectors-news-optin p:first-child {
+	font-size: 14px;
+}
+
+/* News & Emails page: the box around the news switch while news is off */
+.gvectors-news-service-off {
+	box-sizing: border-box;
+	max-width: 860px;
+	margin: 14px 0 18px;
+	padding: 4px 16px 6px;
+	background: #fff8f0;
+	border: 1px solid #f5c79b;
+	border-inline-start: 4px solid #f0821e;
+	border-radius: 4px;
+	/* the menu link jumps here by its anchor: keep the box clear of the admin bar */
+	scroll-margin-top: 60px;
+}
+
+.gvectors-news-service-off .gvectors-news-service-title {
+	font-size: 14px;
+}
+
+/* The heartbeat: two quick beats and a rest, a few times, after notices.js scrolled the box into view */
+@keyframes gvectors-news-heartbeat {
+	0% {
+		box-shadow: 0 0 0 0 rgba(240, 130, 30, 0.55);
+		transform: scale(1);
+	}
+	14% {
+		box-shadow: 0 0 0 7px rgba(240, 130, 30, 0.2);
+		transform: scale(1.012);
+	}
+	28% {
+		box-shadow: 0 0 0 0 rgba(240, 130, 30, 0.5);
+		transform: scale(1);
+	}
+	42% {
+		box-shadow: 0 0 0 12px rgba(240, 130, 30, 0);
+		transform: scale(1.012);
+	}
+	70%,
+	100% {
+		box-shadow: 0 0 0 0 rgba(240, 130, 30, 0);
+		transform: scale(1);
+	}
+}
+
+.gvectors-news-service-off.gvectors-news-pulse,
+.gvectors-news-service-off.gvectors-news-pulse .gvectors-news-enable {
+	animation: gvectors-news-heartbeat 1.4s ease-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gvectors-news-service-off.gvectors-news-pulse,
+	.gvectors-news-service-off.gvectors-news-pulse .gvectors-news-enable {
+		animation: none;
+	}
+}

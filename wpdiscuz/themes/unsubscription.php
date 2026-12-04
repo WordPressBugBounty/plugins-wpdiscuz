@@ -44,7 +44,7 @@ if (wp_is_block_theme()) {
         <br>
         <?php
         $currentUser = WpdiscuzHelper::getCurrentUser();
-        $userEmail   = isset($_COOKIE["comment_author_email_" . COOKIEHASH]) ? sanitize_email(wp_unslash($_COOKIE["comment_author_email_" . COOKIEHASH])) : "";
+        $userEmail   = $wpdiscuz->helper->getVerifiedGuestEmail();
         if ($currentUser->exists()) {
             $userEmail = $currentUser->user_email;
         }

@@ -4727,6 +4727,15 @@ msgstr ""
 msgid "Maintenance"
 msgstr ""
 
+#. translators: %s: PHP stream wrapper scheme of the uploads directory, e.g. vip
+#: options/options-layouts/html-general.php:227
+#, php-format
+msgid ""
+"Caching is not used on this hosting: the uploads directory is a remote file "
+"system (%s://). Reading cached files from it would be slower than the "
+"database, and cached files could not be refreshed reliably."
+msgstr ""
+
 #: options/options-layouts/html-general.php:271
 msgid "Remove vote data"
 msgstr ""
@@ -10206,12 +10215,39 @@ msgstr ""
 msgid "Comments – wpDiscuz"
 msgstr ""
 
-#: utils/class.WpdiscuzCache.php:487
+#: utils/class.WpdiscuzCache.php:1016
 msgid ""
-"wpDiscuz could not remove old comment cache files. They may still be publicly "
-"accessible. Ask your hosting provider to remove the old wpdiscuz/cache/comments "
-"and wpdiscuz/cache/users folders from this site's uploads directory. wpDiscuz "
-"will retry automatically."
+"Ask your hosting provider to remove the old wpdiscuz/cache/comments and "
+"wpdiscuz/cache/users folders from this site's uploads storage and purge any "
+"cached copies from its CDN."
+msgstr ""
+
+#. translators: %s: number of successful deletion requests so far
+#: utils/class.WpdiscuzCache.php:1022
+#, php-format
+msgid ""
+"wpDiscuz is checking old comment cache files in the background (%s "
+"successful deletion requests so far). This host cannot list folders, so some "
+"old files may still be publicly accessible."
+msgstr ""
+
+#. translators: %s: number of successful deletion requests
+#: utils/class.WpdiscuzCache.php:1025
+#, php-format
+msgid ""
+"wpDiscuz finished checking for old comment cache files (%s successful "
+"deletion requests). This host cannot list folders, so some old files may "
+"still be publicly accessible."
+msgstr ""
+
+#: utils/class.WpdiscuzCache.php:1028
+msgid "Dismiss this notice"
+msgstr ""
+
+#: utils/class.WpdiscuzCache.php:1033
+msgid ""
+"wpDiscuz could not remove old comment cache files. They may still be "
+"publicly accessible. wpDiscuz will retry automatically."
 msgstr ""
 
 #: utils/class.WpdiscuzHelper.php:184
@@ -10514,4 +10550,14 @@ msgstr ""
 
 #. Author URI of the plugin/theme
 msgid "https://gvectors.com/"
+msgstr ""
+
+#: options/class.WpdiscuzOptions.php:2795
+msgid ""
+"wpDiscuz uses WordPress functions to keep guest Name, Email and Website "
+"information in cookies. Those are used to fill according fields of comment form "
+"on next commenting time. Set this option value -1 to keep them practically for "
+"good, which privacy rules such as the GDPR may not allow. Set this option value "
+"0 to clear those data when user closes browser. New installations start with "
+"365 days."
 msgstr ""

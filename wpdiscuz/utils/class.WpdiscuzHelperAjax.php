@@ -92,6 +92,9 @@ class WpdiscuzHelperAjax implements WpDiscuzConstants {
             $post = get_post($postId);
             WpdiscuzHelper::validatePostAccess($post);
             $comment             = get_comment($commentId);
+            if (!$comment || (int) $comment->comment_post_ID !== (int) $postId || !WpdiscuzHelper::isCommentTypeShown($comment)) {
+                wp_send_json_error("wc_msg_comment_not_found");
+            }
             $userCanStickComment = current_user_can("moderate_comments");
             if (!$userCanStickComment) {
                 $post                = get_post($postId);
@@ -108,7 +111,7 @@ class WpdiscuzHelperAjax implements WpDiscuzConstants {
                     $response                   = esc_html($this->options->getPhrase("wc_unstick_comment", ["comment" => $comment]));
                 }
                 $commentarr["wpdiscuz_comment_update"] = true;
-                if (wp_update_comment(wp_slash($commentarr))) {
+                if ($this->helper->updateComment(wp_slash($commentarr))) {
                     do_action("wpdiscuz_reset_comments_cache", $comment->comment_post_ID);
                     wp_send_json_success($response);
                 }
@@ -124,6 +127,9 @@ class WpdiscuzHelperAjax implements WpDiscuzConstants {
             $post = get_post($postId);
             WpdiscuzHelper::validatePostAccess($post);
             $comment             = get_comment($commentId);
+            if (!$comment || (int) $comment->comment_post_ID !== (int) $postId || !WpdiscuzHelper::isCommentTypeShown($comment)) {
+                wp_send_json_error("wc_msg_comment_not_found");
+            }
             $userCanCloseComment = current_user_can("moderate_comments");
             if (!$userCanCloseComment) {
                 $post                = get_post($postId);
@@ -282,7 +288,7 @@ class WpdiscuzHelperAjax implements WpDiscuzConstants {
         $this->helper->validateNonce();
         $commentId   = WpdiscuzHelper::sanitize(INPUT_POST, "id", FILTER_SANITIZE_NUMBER_INT, 0);
         $currentUser = WpdiscuzHelper::getCurrentUser();
-        if ($commentId && !empty($currentUser->ID) && $this->options->login["showActivityTab"] && ($comment = get_comment($commentId)) && intval($currentUser->ID) === intval($comment->user_id)) {
+        if ($commentId && !empty($currentUser->ID) && $this->options->login["showActivityTab"] && ($comment = get_comment($commentId)) && intval($currentUser->ID) === intval($comment->user_id) && WpdiscuzHelper::isCommentTypeShown($comment)) {
             $post = get_post($comment->comment_post_ID);
             WpdiscuzHelper::validatePostAccess($post);
             wp_delete_comment($commentId, true);
@@ -313,7 +319,7 @@ class WpdiscuzHelperAjax implements WpDiscuzConstants {
 
     public function guestAction() {
         $this->helper->validateNonce();
-        $guestEmail  = isset($_COOKIE["comment_author_email_" . COOKIEHASH]) ? sanitize_email(wp_unslash( $_COOKIE["comment_author_email_" . COOKIEHASH] ) ) : "";
+        $guestEmail  = $this->helper->getVerifiedGuestEmail();
         $guestAction = WpdiscuzHelper::sanitize(INPUT_POST, "guestAction", "FILTER_SANITIZE_STRING");
         $postId      = WpdiscuzHelper::sanitize(INPUT_POST, "postId", FILTER_SANITIZE_NUMBER_INT);
         $post        = get_post($postId);
@@ -382,7 +388,7 @@ class WpdiscuzHelperAjax implements WpDiscuzConstants {
         $commentId = WpdiscuzHelper::sanitize(INPUT_POST, "commentId", FILTER_SANITIZE_NUMBER_INT, 0);
         if ($postId && $commentId) {
             $comment = get_comment($commentId);
-            if ($comment && $comment->comment_author_email) {
+            if ($comment && $comment->comment_author_email && WpdiscuzHelper::isCommentTypeShown($comment)) {
                 $currentUser = WpdiscuzHelper::getCurrentUser();
                 if ($currentUser && $currentUser->ID) {
                     $args         = [
@@ -634,14 +640,14 @@ class WpdiscuzHelperAjax implements WpDiscuzConstants {
         $commentId = WpdiscuzHelper::sanitize(INPUT_POST, "commentId", FILTER_SANITIZE_NUMBER_INT, 0);
         if ($commentId) {
             $comment = get_comment($commentId);
-            if (!$comment || $comment->comment_approved != '1') {
+            if (!$comment || $comment->comment_approved != '1' || !WpdiscuzHelper::isCommentTypeShown($comment)) {
                 wp_send_json_error("wc_msg_comment_not_found");
             }
             $post = get_post($comment->comment_post_ID);
             WpdiscuzHelper::validatePostAccess($post);
             $form = $this->wpdiscuzForm->getForm($comment->comment_post_ID);
             if ($form->isUserCanSeeComments(WpdiscuzHelper::getCurrentUser(), $comment->comment_post_ID)) {
-                $commentContent = $this->helper->filterCommentText($comment->comment_content);
+                $commentContent = $this->helper->filterCommentText($comment->comment_content, false);
                 if ($this->options->content["enableImageConversion"]) {
                     $commentContent = $this->helper->makeClickable($commentContent);
                 }
@@ -677,7 +683,7 @@ class WpdiscuzHelperAjax implements WpDiscuzConstants {
         $commentId = WpdiscuzHelper::sanitize(INPUT_POST, "commentId", FILTER_SANITIZE_NUMBER_INT, 0);
         if ($this->options->general["redirectPage"] && $commentId) {
             $comment = get_comment($commentId);
-            if ($comment->comment_ID) {
+            if ($comment && $comment->comment_ID && WpdiscuzHelper::isCommentTypeShown($comment)) {
                 $userCommentCount = get_comments(["author_email" => $comment->comment_author_email, "count" => true]);
                 if ($userCommentCount == 1) {
                     wp_send_json_success(get_permalink($this->options->general["redirectPage"]));
@@ -715,7 +721,7 @@ class WpdiscuzHelperAjax implements WpDiscuzConstants {
 
         $commentId = WpdiscuzHelper::sanitize(INPUT_POST, "commentId", FILTER_SANITIZE_NUMBER_INT, 0);
         $comment   = get_comment($commentId);
-        if (!$comment || $comment->comment_approved != '1') {
+        if (!$comment || $comment->comment_approved != '1' || !WpdiscuzHelper::isCommentTypeShown($comment)) {
             wp_send_json_error("wc_msg_comment_not_found");
         }
 
@@ -923,7 +929,7 @@ class WpdiscuzHelperAjax implements WpDiscuzConstants {
         if ($commentId) {
             $comment = get_comment($commentId);
             // checking comment status as well to prevent editing of deleted/spammed comments using wpDiscuz ajax edit action
-            if (!$comment || in_array($comment->comment_approved, ["trash", "spam"], true)) {
+            if (!$comment || in_array($comment->comment_approved, ["trash", "spam"], true) || !WpdiscuzHelper::isCommentTypeShown($comment)) {
                 wp_send_json_error("wc_comment_edit_not_possible");
             }
             $postID = $comment->comment_post_ID;

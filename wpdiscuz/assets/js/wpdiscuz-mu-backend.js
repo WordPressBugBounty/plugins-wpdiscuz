@@ -74,11 +74,12 @@ jQuery(document).ready(function ($) {
 
     function wmuAddLightBox() {
         if (wpdiscuzMUJsObj.postAttachmentsAsGallery) {
-            $('.wmu-lightbox').colorbox({
+            $('.wmu-attached-images .wmu-lightbox').colorbox({
                 maxHeight: '95%',
                 maxWidth: '95%',
                 rel: 'wmu-lightbox',
-                fixed: true
+                fixed: true,
+                title: ''
             });
         } else {
             $('.wmu-attached-images').each(function () {
@@ -88,11 +89,12 @@ jQuery(document).ready(function ($) {
                     $(this).attr('rel', galleryID);
                 });
             });
-            $('.wmu-lightbox').colorbox({
+            $('.wmu-attached-images .wmu-lightbox').colorbox({
                 maxHeight: '95%',
                 maxWidth: '95%',
                 photo: true,
                 fixed: true,
+                title: '',
                 rel: function () { return $(this).attr('rel'); }
             });
         }

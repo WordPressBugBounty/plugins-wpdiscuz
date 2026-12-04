@@ -127,7 +127,7 @@ class TextAreaField extends Field {
             return "";
         }
         $html = "<div class='wpd-custom-field wpd-cf-text'>";
-        $html .= "<div class='wpd-cf-label'>" . esc_html($args["name"]) . "</div> <div class='wpd-cf-value'> " . wp_kses(apply_filters("wpdiscuz_custom_field_textarea", nl2br($value), $args), wp_kses_allowed_html("post")) . "</div>";
+        $html .= "<div class='wpd-cf-label'>" . esc_html($args["name"]) . "</div> <div class='wpd-cf-value'> " . apply_filters("wpdiscuz_custom_field_textarea", nl2br(esc_html($value)), $args) . "</div>";
         $html .= "</div>";
         return $html;
     }

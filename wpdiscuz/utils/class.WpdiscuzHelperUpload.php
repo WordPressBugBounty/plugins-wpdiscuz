@@ -7,6 +7,33 @@ if (!defined("ABSPATH")) {
 class WpdiscuzHelperUpload implements WpDiscuzConstants {
 
     /**
+     * File types a browser or the web server could run on the site's origin (HTML, scripts, SVG, XML, server scripts,
+     * executables). Comment files come from visitors, guests included, so isAllowedFileType() refuses these whatever
+     * the stored wmuMimeTypes option or a wpdiscuz_mu_mime_types filter allows: older Media Uploader versions copied an
+     * administrator's own allowed types, html and js included, into that option.
+     */
+    const UPLOAD_ACTIVE_EXTENSIONS = [
+        "htm", "html", "xhtml", "xht", "shtml", "shtm", "stm", "mht", "mhtml", "hta",
+        "js", "mjs", "cjs", "jsx", "vbs", "wsf",
+        "svg", "svgz", "xml", "xsl", "xslt", "xsd", "rss", "atom", "rdf",
+        "php", "php3", "php4", "php5", "php7", "php8", "pht", "phtml", "phar", "phps", "inc",
+        "cgi", "pl", "py", "rb", "sh", "bash", "asp", "aspx", "jsp", "jspx", "cfm",
+        "asa", "cer", "ashx", "asmx", "fcgi",
+        "swf", "exe", "com", "bat", "cmd", "msi", "msp", "dll", "jar", "scr", "pif", "cpl", "reg", "lnk",
+        "ps1", "psm1", "jse", "vbe", "wsh", "application", "appx", "msix", "apk",
+        "htaccess", "htpasswd", "ini",
+    ];
+    const UPLOAD_ACTIVE_MIME_TYPES = [
+        "text/html", "application/xhtml+xml", "message/rfc822", "application/hta",
+        "image/svg+xml", "text/xml", "application/xml", "text/xsl", "application/xslt+xml",
+        "application/x-httpd-php", "text/x-php", "application/x-php",
+        "application/x-sh", "text/x-shellscript", "application/x-perl", "text/x-perl", "text/x-python", "text/x-script.python",
+        "text/x-ruby", "text/vbscript", "application/x-cgi",
+        "application/x-shockwave-flash", "application/x-msdownload", "application/x-msdos-program", "application/java-archive",
+        "application/x-dosexec", "application/x-executable", "application/x-pie-executable", "application/x-sharedlib", "application/x-mach-binary",
+    ];
+
+    /**
      * @var $options WpdiscuzOptions
      */
     private $options;
@@ -458,6 +485,9 @@ class WpdiscuzHelperUpload implements WpDiscuzConstants {
     }
 
     public function isAllowedFileType($mimeType, $extension) {
+        if (self::isActiveFileType($mimeType, $extension)) {
+            return false;
+        }
         $isAllowed = false;
         if (!empty($this->mimeTypes) && is_array($this->mimeTypes)) {
             foreach ($this->mimeTypes as $ext => $mimes) {
@@ -469,6 +499,20 @@ class WpdiscuzHelperUpload implements WpDiscuzConstants {
             }
         }
         return $isAllowed;
+    }
+
+    /**
+     * Whether the extension or the detected mime type is one of the file types never accepted for comment uploads.
+     */
+    public static function isActiveFileType($mimeType, $extension) {
+        $mimeType  = strtolower(trim((string) $mimeType));
+        $extension = strtolower(trim((string) $extension));
+        return in_array($extension, self::UPLOAD_ACTIVE_EXTENSIONS, true)
+            || in_array($mimeType, self::UPLOAD_ACTIVE_MIME_TYPES, true)
+            || substr($mimeType, -4) === "+xml"
+            || strpos($mimeType, "javascript") !== false
+            || strpos($mimeType, "ecmascript") !== false
+            || strpos($mimeType, "php") !== false;
     }
 
     public function getMimeType($file, $extension) {
@@ -585,7 +629,15 @@ class WpdiscuzHelperUpload implements WpDiscuzConstants {
         }
 
         $success = apply_filters("wpdiscuz_mu_compress_image", false, $file["tmp_name"], $fileName, $q = 60);
-        if ($success || @move_uploaded_file($file["tmp_name"], $fileName)) {
+        if (!$success) {
+            // the error is not suppressed: a full disk or a wrong uploads folder permission must show up in the PHP log
+            // instead of a comment that silently loses its file
+            $success = move_uploaded_file($file["tmp_name"], $fileName);
+            if (!$success) {
+                error_log("wpDiscuz: could not move an uploaded comment file to " . $fileName);
+            }
+        }
+        if ($success) {
             $postParent = apply_filters("wpdiscuz_mu_attachment_parent", 0);
             $attachment = [
                 "guid"           => $this->wpUploadsUrl . "/" . $cleanFileName,

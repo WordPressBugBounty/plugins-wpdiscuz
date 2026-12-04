@@ -3,7 +3,7 @@
  * Plugin Name: wpDiscuz
  * Plugin URI: https://wpdiscuz.com/
  * Description: #1 WordPress Comment Plugin. Innovative, modern and feature-rich comment system to supercharge your website comment section.
- * Version: 7.7.0
+ * Version: 7.8.0
  * Author: gVectors Team
  * Author URI: https://gvectors.com/
  * Text Domain: wpdiscuz
@@ -11,12 +11,15 @@
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires at least: 6.4
- * Requires PHP: 8.0
+ * Requires PHP: 8.1
  * wpDiscuz Update: auto
  */
 if (!defined("ABSPATH")) {
     exit();
 }
+
+use gVectors\License\LicenseModule;
+use gVectors\News\NewsModule;
 
 define("WPDISCUZ_DIR_PATH", dirname(__FILE__));
 define("WPDISCUZ_DIR_NAME", basename(WPDISCUZ_DIR_PATH));
@@ -109,9 +112,10 @@ class WpdiscuzCore implements WpDiscuzConstants {
         $this->helperOptimization = new WpdiscuzHelperOptimization($this->options, $this->dbManager, $this->helperEmail, $this->helper);
         $this->helperAjax         = new WpdiscuzHelperAjax($this->options, $this->dbManager, $this->helper, $this->helperEmail, $this->wpdiscuzForm);
         $this->helperUpload       = new WpdiscuzHelperUpload($this->options, $this->dbManager, $this->wpdiscuzForm, $this->helper);
-        $this->cache              = new WpdiscuzCache($this->options, $this->helper);
+        $this->cache              = new WpdiscuzCache($this->options, $this->helper, $this->dbManager);
 
         add_action(self::LEGACY_CACHE_CLEANUP_ACTION, [$this->cache, "deleteLegacyCacheBatch"]);
+        add_action(self::LEGACY_CACHE_ENUM_ACTION, [$this->cache, "deleteLegacyCacheNames"]);
         // Retire plaintext caches on frontend requests too, independently of
         // the installed version. Bulk deletion runs in background batches.
         if (!$this->cache->deleteLegacyCacheDirs()) {
@@ -295,8 +299,18 @@ class WpdiscuzCore implements WpDiscuzConstants {
 
     public function deregisterJobs() {
         wp_unschedule_hook(self::LEGACY_CACHE_CLEANUP_ACTION);
+        wp_unschedule_hook(self::LEGACY_CACHE_ENUM_ACTION);
         if (wp_next_scheduled(self::DELETE_UNATTACHED_FILES_ACTION)) {
             wp_clear_scheduled_hook(self::DELETE_UNATTACHED_FILES_ACTION);
+        }
+        wp_clear_scheduled_hook("wpdiscuz_gvectors_addon_signature_check");
+        wp_clear_scheduled_hook("wpdiscuz_gvectors_addon_license_check");
+
+        if (class_exists(NewsModule::class) && count(NewsModule::get_contexts()) === 1) {
+            $newsConfig = NewsModule::get("wpdiscuz");
+            if ($newsConfig) {
+                NewsModule::clear_scheduled_events($newsConfig);
+            }
         }
     }
 
@@ -333,6 +347,9 @@ class WpdiscuzCore implements WpDiscuzConstants {
                     $response["message"]                 = [];
                     foreach ($newCommentIds as $newCommentId) {
                         $comment = get_comment($newCommentId);
+                        if (!$comment || !WpdiscuzHelper::isCommentTypeShown($comment)) {
+                            continue;
+                        }
                         if (($comment->comment_parent && (in_array($comment->comment_parent, explode(",", $visibleCommentIds)) || in_array($comment->comment_parent, $newCommentIds))) || !$comment->comment_parent) {
                             $commentHtml   = wp_list_comments($commentListArgs, [$comment]);
                             $commentObject = [
@@ -446,6 +463,10 @@ class WpdiscuzCore implements WpDiscuzConstants {
                 $comment_content = $this->helper->filterCommentText($comment_content);
 
                 $parentComment  = $comment_parent ? get_comment($comment_parent) : null;
+                if ($parentComment && !WpdiscuzHelper::isCommentTypeShown($parentComment)) {
+                    // block editor notes and other hidden types are not part of the discussion
+                    $parentComment = null;
+                }
                 $comment_parent = isset($parentComment->comment_ID) ? $parentComment->comment_ID : 0;
                 if ($parentComment && intval(get_comment_meta($comment_parent, self::META_KEY_CLOSED, true))) {
                     wp_die(esc_html($this->options->getPhrase("wc_closed_comment_thread", ["comment" => $parentComment])));
@@ -681,7 +702,7 @@ class WpdiscuzCore implements WpDiscuzConstants {
             $this->isWpdiscuzLoaded = true;
             $comment                = get_comment($commentId);
             // checking comment status as well to prevent editing of deleted/spammed comments using wpDiscuz ajax edit action
-            if (!$comment || in_array($comment->comment_approved, ["trash", "spam"], true)) {
+            if (!$comment || in_array($comment->comment_approved, ["trash", "spam"], true) || !WpdiscuzHelper::isCommentTypeShown($comment)) {
                 wp_send_json_error("wc_comment_edit_not_possible");
             }
             $commentPost = get_post($comment->comment_post_ID);
@@ -754,7 +775,8 @@ class WpdiscuzCore implements WpDiscuzConstants {
                         $commentarr['comment_approved'] = $commentOldStatus;
                     }
 
-                    if ($trimmedContent !== $comment->comment_content) {
+                    // the submitted text still carries the slashes WordPress adds to request data
+                    if (wp_unslash($trimmedContent) !== $comment->comment_content) {
 
                         $trimmedContent                = $this->helper->replaceCommentContentCode($trimmedContent);
                         $commentContent                = $this->helper->filterCommentText($trimmedContent);
@@ -777,7 +799,9 @@ class WpdiscuzCore implements WpDiscuzConstants {
                             wp_send_json_error("wc_msg_required_fields");
                         }
 
-                        wp_update_comment(wp_slash($commentarr));
+                        $this->helper->updateComment(wp_slash($commentarr));
+                        $savedComment    = get_comment($commentId);
+                        $commentContent = $savedComment ? $savedComment->comment_content : $comment->comment_content;
                         $lastEditedAt = current_time("mysql", 1);
                         update_comment_meta($commentId, self::META_KEY_LAST_EDITED_AT, $lastEditedAt);
                         update_comment_meta($commentId, self::META_KEY_LAST_EDITED_BY, !empty($currentUser->ID) ? $currentUser->ID : $comment->comment_author_email);
@@ -799,12 +823,13 @@ class WpdiscuzCore implements WpDiscuzConstants {
                     }
 
                     $this->form->saveCommentMeta($comment->comment_ID);
-                    $commentContent = isset($commentContent) ? $commentContent : $trimmedContent;
+                    $commentContent = isset($commentContent) ? $commentContent : $comment->comment_content;
+                    $commentArgs    = ["is_wpdiscuz_comment" => true, "wpdiscuz_shortcode_body_hash" => hash("sha256", $commentContent)];
                     if ($this->options->content["enableImageConversion"]) {
                         $commentContent = $this->helper->makeClickable($commentContent);
                     }
                     $commentLink          = get_comment_link($comment);
-                    $commentContent       = apply_filters("comment_text", $commentContent, $comment, ["is_wpdiscuz_comment" => true]);
+                    $commentContent       = apply_filters("comment_text", $commentContent, $comment, $commentArgs);
                     $commentReadMoreLimit = $this->options->content["commentReadMoreLimit"];
                     if (stripos($commentContent, "[/spoiler]") !== false) {
                         $commentReadMoreLimit = 0;
@@ -856,7 +881,7 @@ class WpdiscuzCore implements WpDiscuzConstants {
         $commentId = WpdiscuzHelper::sanitize(INPUT_POST, "commentId", FILTER_SANITIZE_NUMBER_INT, 0);
         $comment   = get_comment($commentId);
         $postId    = WpdiscuzHelper::sanitize(INPUT_POST, "postId", FILTER_SANITIZE_NUMBER_INT, 0);
-        if ($commentId && $postId && $comment && $comment->comment_post_ID == $postId) {
+        if ($commentId && $postId && $comment && $comment->comment_post_ID == $postId && WpdiscuzHelper::isCommentTypeShown($comment)) {
             $post = get_post($comment->comment_post_ID);
             WpdiscuzHelper::validatePostAccess($post);
             $commentListArgs    = $this->getCommentListArgs($postId);
@@ -1252,7 +1277,7 @@ class WpdiscuzCore implements WpDiscuzConstants {
             if ($this->options->wp["threadComments"]) {
                 $where .= " AND comment_parent = 0";
             }
-            $typesNotIn = apply_filters("wpdiscuz_found_comments_query", [self::WPDISCUZ_STICKY_COMMENT], $post->ID);
+            $typesNotIn = apply_filters("wpdiscuz_found_comments_query", array_merge([self::WPDISCUZ_STICKY_COMMENT], WpdiscuzHelper::getHiddenCommentTypes()), $post->ID);
             foreach ($typesNotIn as &$type) {
                 $type = esc_sql($type);
             }
@@ -1362,6 +1387,11 @@ class WpdiscuzCore implements WpDiscuzConstants {
         ]);
 
         do_action("wpdiscuz_submenu_page");
+
+        // A failed capability check in add_submenu_page() would block the legacy Addons page at the same URL.
+        if (current_user_can("activate_plugins")) {
+            do_action("wpdiscuz_gvectors_admin_menu", self::PAGE_WPDISCUZ);
+        }
     }
 
     public function addInlineStyle() {
@@ -1382,13 +1412,16 @@ class WpdiscuzCore implements WpDiscuzConstants {
             "admin.php",
             "comment.php"
         ]);
-        $wpdiscuzPages   = apply_filters("wpdiscuz_admin_pages", [
+        $wpdiscuzPages = [
             self::PAGE_WPDISCUZ,
             self::PAGE_SETTINGS,
             self::PAGE_PHRASES,
-            self::PAGE_TOOLS,
-            self::PAGE_ADDONS
-        ]);
+            self::PAGE_TOOLS
+        ];
+        if (!WpdiscuzAddons::canUseAddonsStore()) {
+            $wpdiscuzPages[] = self::PAGE_ADDONS;
+        }
+        $wpdiscuzPages = apply_filters("wpdiscuz_admin_pages", $wpdiscuzPages);
         wp_register_style("wpdiscuz-font-awesome", plugins_url(WPDISCUZ_DIR_NAME . "/assets/third-party/font-awesome-5.13.0/css/fontawesome-all.min.css"), null, $this->version);
 
         if ((isset($_GET["page"]) && in_array($_GET["page"], $wpdiscuzPages) && in_array($pagenow, $wpdiscuzWpPages)) || ($typenow === "wpdiscuz_form") || ($pagenow === self::PAGE_COMMENTS)) {
@@ -1672,6 +1705,8 @@ class WpdiscuzCore implements WpDiscuzConstants {
     public function uninstall() {
         if (is_admin() && !empty($_GET["action"]) && $_GET["action"] === "wpdiscuz-uninstall") {
             if (check_admin_referer("wpdiscuz_uninstall") && current_user_can("manage_options")) {
+                $this->uninstallGvectorsModules();
+
                 $this->dbManager->deleteCommentMeta(self::META_KEY_VOTES);
                 $this->dbManager->deleteCommentMeta(self::META_KEY_VOTES_SEPARATE);
                 $this->dbManager->deleteCommentMeta(self::META_KEY_CLOSED);
@@ -1698,6 +1733,11 @@ class WpdiscuzCore implements WpDiscuzConstants {
                 delete_option(self::OPTION_SLUG_SHOW_DEMO);
                 delete_option(self::OPTION_SLUG_HASH_KEY);
                 delete_option(self::OPTION_SLUG_LEGACY_CACHE_SCAN);
+                delete_option(self::OPTION_SLUG_LEGACY_CACHE_ENUM);
+                delete_option(self::OPTION_SLUG_LEGACY_CACHE_ENUM_PROGRESS);
+                // The first installed version is kept on purpose: the cache folder below cannot be
+                // removed on hosts without directory listing, and a later reinstall must still
+                // know that this site may hold plaintext cache files.
                 delete_option(self::OPTION_SLUG_SHOW_VOTE_REG_MESSAGE);
                 delete_option(self::OPTION_SLUG_SHOW_CLOSED_REG_MESSAGE);
                 delete_option(self::OPTION_SLUG_SHOW_VOTE_DATA_REG_MESSAGE);
@@ -1726,6 +1766,31 @@ class WpdiscuzCore implements WpDiscuzConstants {
         }
     }
 
+    /**
+     * Let the gVectors modules remove their own data before wpDiscuz deletes its options.
+     * Older copies loaded by another plugin use the direct cleanup fallback.
+     */
+    private function uninstallGvectorsModules() {
+        $hook = "gvectors_host_uninstall";
+        $slug = "wpdiscuz";
+        do_action($hook, $slug);
+
+        $news = NewsModule::class;
+        if (class_exists($news) && has_action($hook, [$news, "on_host_uninstall"]) === false) {
+            $config = is_callable([$news, "get"]) ? $news::get($slug, "config") : null;
+            if ($config && is_callable([$news, "uninstall"])) {
+                $news::uninstall($config);
+            }
+        }
+
+        $license = LicenseModule::class;
+        if (class_exists($license) && has_action($hook, [$license, "on_host_uninstall"]) === false) {
+            if (is_callable([$license, "uninstall"])) {
+                $license::uninstall($slug);
+            }
+        }
+    }
+
     public function pluginNewVersion() {
         $pluginData = get_plugin_data(__FILE__);
         if (version_compare($pluginData["Version"], $this->version, ">")) {
@@ -1747,6 +1812,17 @@ class WpdiscuzCore implements WpDiscuzConstants {
             // retries on the next load instead of being skipped permanently.
             if (version_compare($this->version, "7.3.2", ">=") && version_compare($this->version, "7.6.66", "<")) {
                 do_action("wpdiscuz_reset_comments_cache");
+            }
+
+            // Remember the earliest known version: the installed one on a new site,
+            // otherwise the version updated from. It tells later cleanups which
+            // legacy data this site can hold at all, and it survives an uninstall
+            // so that a reinstall does not pass for a new site.
+            add_option(self::OPTION_SLUG_FIRST_VERSION, $this->version === "1.0.0" ? $pluginData["Version"] : $this->version, "", false);
+            // A site upgrading from a version with plaintext caches may hold
+            // them whatever its forms and comments say; keep that fact.
+            if ($this->version !== "1.0.0" && version_compare($this->version, "7.6.75", "<")) {
+                $this->cache->markLegacyCacheUpgrade();
             }
 
             update_option(self::OPTION_SLUG_VERSION, $pluginData["Version"]);
@@ -2008,8 +2084,8 @@ class WpdiscuzCore implements WpDiscuzConstants {
     }
 
     public function addContentModal() {
-        echo "<span id='wpdUserContentInfoAnchor' style='display:none;' rel='#wpdUserContentInfo' data-wpd-lity>wpDiscuz</span>";
-        echo "<div id='wpdUserContentInfo' style='overflow:auto;background:#FDFDF6;padding:20px;width:760px;max-width:100%;border-radius:6px;' class='lity-hide'></div>";
+        // Lity marks the body's children aria-hidden before moving the inline content.
+        echo "<div hidden><div id='wpdUserContentInfo' style='overflow:auto;background:#FDFDF6;padding:20px;width:760px;max-width:100%;border-radius:6px;' class='lity-hide'></div></div>";
     }
 
     public function saveLastVisit($post) {
@@ -2179,7 +2255,7 @@ class WpdiscuzCore implements WpDiscuzConstants {
         if ($postId) {
             $comment = get_comment($commentId);
 
-            if (empty($comment) || ((int)$comment->comment_post_ID != (int)$postId)) {
+            if (empty($comment) || ((int)$comment->comment_post_ID != (int)$postId) || !WpdiscuzHelper::isCommentTypeShown($comment)) {
                 wp_send_json_error(esc_html__("Invalid comment", "wpdiscuz"));
             }
 
@@ -2249,6 +2325,9 @@ class WpdiscuzCore implements WpDiscuzConstants {
                         $includeUnapproved          = $this->commentsArgs["include_unapproved"];
                     }
                     $parentComment                       = $this->helperOptimization->getCommentRoot($commentId, $commentStatusIn, $includeUnapproved);
+                    if (!$parentComment) {
+                        wp_send_json_error("wc_msg_comment_not_found");
+                    }
                     $tree                                = $parentComment->get_children($args);
                     $comments                            = array_merge([$parentComment], $tree);
                     $commentListArgs["isSingle"]         = true;
@@ -2306,6 +2385,9 @@ class WpdiscuzCore implements WpDiscuzConstants {
                         $includeUnapproved          = $this->commentsArgs["include_unapproved"];
                     }
                     $parentComment                       = $this->helperOptimization->getCommentRoot($hottestCommentId, $commentStatusIn, $includeUnapproved);
+                    if (!$parentComment) {
+                        wp_send_json_error("wc_msg_comment_not_found");
+                    }
                     $tree                                = $parentComment->get_children($args);
                     $comments                            = array_merge([$parentComment], $tree);
                     $commentListArgs["isSingle"]         = true;
@@ -2880,7 +2962,7 @@ class WpdiscuzCore implements WpDiscuzConstants {
                     "target" => "_blank",
                 ],
             ]);
-            if ($this->options->general["isCacheEnabled"]) {
+            if ($this->cache->isCacheUsable()) {
                 $admin_bar->add_menu([
                     "id"     => "purgeAllCaches",
                     "parent" => self::PAGE_WPDISCUZ,
@@ -3029,19 +3111,25 @@ class WpdiscuzCore implements WpDiscuzConstants {
     }
 
     public function blocksFiles() {
+        // Dependencies come from the build manifest: a hard-coded wp-edit-post pulled in
+        // wp-editor, which WordPress forbids together with the widgets editor.
+        $assetFile = WPDISCUZ_DIR_PATH . '/gutenberg/build/index.asset.php';
+        $asset     = file_exists($assetFile) ? include $assetFile : [];
         wp_enqueue_script(
             'wpdiscuz-inline-feedback-button-js',
             WPDISCUZ_DIR_URL . '/gutenberg/build/index.js',
-            ['wp-plugins', 'wp-edit-post', 'wp-data', 'wp-block-editor', 'wp-rich-text'],
+            isset($asset['dependencies']) ? $asset['dependencies'] : ['wp-plugins', 'wp-data', 'wp-block-editor', 'wp-rich-text'],
+            isset($asset['version']) ? $asset['version'] : $this->version,
+            true
         );
     }
 
     public static function getVersion() {
-        $pluginData = get_plugin_data(__FILE__);
+        $pluginData = get_file_data(__FILE__, ["Version" => "Version"]);
         return isset($pluginData['Version']) ? $pluginData['Version'] : '7.0.0';
     }
 
 }
 
-
+require_once WPDISCUZ_DIR_PATH . "/admin/bootstrap.php";
 $wpdiscuz = wpDiscuz();

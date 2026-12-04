@@ -1,0 +1,870 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: gvectors/license\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-03T23:22:21+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: gvectors\n"
+
+#: admin/store-page.php:17
+#: admin/store-page.php:72
+#: admin/store-page.php:73
+#: src/AdminPage.php:25
+msgid "Addons"
+msgstr ""
+
+#: admin/store-page.php:20
+#: src/AdminPage.php:135
+msgid "Refresh"
+msgstr ""
+
+#: admin/store-page.php:25
+msgid "Validate All Licenses"
+msgstr ""
+
+#: admin/store-page.php:34
+#: src/AdminPage.php:110
+msgid "Activate License"
+msgstr ""
+
+#: admin/store-page.php:36
+msgid "Enter your license key or transaction ID, or leave empty to automatically find and activate all licenses registered to this domain. License keys from our old gVectors store work too."
+msgstr ""
+
+#: admin/store-page.php:39
+msgid "License key, transaction ID, or leave empty for auto-detect..."
+msgstr ""
+
+#: admin/store-page.php:41
+msgid "All addons"
+msgstr ""
+
+#: admin/store-page.php:44
+#: admin/store-page.php:239
+#: src/AdminPage.php:113
+msgid "Activate"
+msgstr ""
+
+#: admin/store-page.php:52
+msgid "Active Licenses"
+msgstr ""
+
+#: admin/store-page.php:56
+msgid "Product"
+msgstr ""
+
+#: admin/store-page.php:57
+#: src/Services/AddonsService.php:2604
+msgid "License Key"
+msgstr ""
+
+#: admin/store-page.php:58
+msgid "Status"
+msgstr ""
+
+#: admin/store-page.php:59
+msgid "Expires"
+msgstr ""
+
+#: admin/store-page.php:60
+msgid "Actions"
+msgstr ""
+
+#: admin/store-page.php:77
+#: admin/store-page.php:78
+msgid "Addon Bundles"
+msgstr ""
+
+#: admin/store-page.php:82
+msgid "Pro Plugins"
+msgstr ""
+
+#: admin/store-page.php:83
+msgid "Related PRO Plugins"
+msgstr ""
+
+#: admin/store-page.php:96
+msgid "Loading products..."
+msgstr ""
+
+#: admin/store-page.php:101
+msgid "Product sections"
+msgstr ""
+
+#: admin/store-page.php:109
+msgid "Back to top"
+msgstr ""
+
+#: admin/store-page.php:157
+msgid "Bundle"
+msgstr ""
+
+#: admin/store-page.php:160
+msgid "Licensed"
+msgstr ""
+
+#: admin/store-page.php:162
+#: src/AdminPage.php:117
+#: src/Services/AddonsService.php:2610
+#: src/Services/LicenseService.php:687
+msgid "Trial"
+msgstr ""
+
+#: admin/store-page.php:170
+msgid "Includes:"
+msgstr ""
+
+#: admin/store-page.php:181
+msgid "View Features"
+msgstr ""
+
+#: admin/store-page.php:181
+#: admin/store-page.php:184
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: admin/store-page.php:184
+msgid "Live Demo"
+msgstr ""
+
+#: admin/store-page.php:229
+msgid "All Addons Licensed"
+msgstr ""
+
+#: admin/store-page.php:232
+msgid "Buy Bundle"
+msgstr ""
+
+#: admin/store-page.php:237
+#: src/AdminPage.php:115
+#: src/Services/LicenseService.php:686
+msgid "Active"
+msgstr ""
+
+#: admin/store-page.php:241
+#: src/AdminPage.php:138
+msgid "Download ZIP"
+msgstr ""
+
+#: admin/store-page.php:243
+msgid "Install & Activate"
+msgstr ""
+
+#: admin/store-page.php:245
+msgid "Download ZIP for manual installation"
+msgstr ""
+
+#: admin/store-page.php:249
+#: src/AdminPage.php:140
+msgid "Reinstall Addon"
+msgstr ""
+
+#: admin/store-page.php:251
+msgid "Manage"
+msgstr ""
+
+#: admin/store-page.php:253
+msgid "WordPress can't install addons automatically on this site — download the ZIP and install it manually."
+msgstr ""
+
+#: admin/store-page.php:256
+msgid "This copy isn't verified for this site (installed outside the Addons page, or its files were changed). Reinstall it from the store — your settings and data are kept."
+msgstr ""
+
+#: admin/store-page.php:260
+#: src/AdminPage.php:108
+msgid "Buy Now"
+msgstr ""
+
+#: admin/store-page.php:263
+#: src/AdminPage.php:109
+msgid "Start Free Trial"
+msgstr ""
+
+#: src/AdminPage.php:107
+msgid "Loading..."
+msgstr ""
+
+#: src/AdminPage.php:111
+msgid "Deactivate"
+msgstr ""
+
+#: src/AdminPage.php:112
+msgid "Install"
+msgstr ""
+
+#: src/AdminPage.php:114
+msgid "Installed"
+msgstr ""
+
+#: src/AdminPage.php:116
+#: src/Services/LicenseService.php:688
+msgid "Expired"
+msgstr ""
+
+#: src/AdminPage.php:118
+#: src/Services/LicenseService.php:689
+msgid "Cancelled"
+msgstr ""
+
+#: src/AdminPage.php:119
+msgid "Enter license key"
+msgstr ""
+
+#: src/AdminPage.php:120
+msgid "Enter license key or transaction ID"
+msgstr ""
+
+#: src/AdminPage.php:121
+msgid "Searching for licenses registered to this domain..."
+msgstr ""
+
+#: src/AdminPage.php:122
+#: src/Services/ActionsService.php:648
+msgid "No licenses found for this domain"
+msgstr ""
+
+#: src/AdminPage.php:123
+msgid "Are you sure you want to cancel this subscription?"
+msgstr ""
+
+#: src/AdminPage.php:124
+msgid "Processing..."
+msgstr ""
+
+#: src/AdminPage.php:125
+msgid "Success!"
+msgstr ""
+
+#: src/AdminPage.php:126
+msgid "Error"
+msgstr ""
+
+#: src/AdminPage.php:127
+msgid "/month"
+msgstr ""
+
+#: src/AdminPage.php:128
+msgid "/year"
+msgstr ""
+
+#: src/AdminPage.php:129
+msgid "one-time"
+msgstr ""
+
+#: src/AdminPage.php:130
+msgid "Manage Subscription"
+msgstr ""
+
+#: src/AdminPage.php:131
+msgid "Update Payment Method"
+msgstr ""
+
+#: src/AdminPage.php:132
+msgid "Cancel Subscription"
+msgstr ""
+
+#: src/AdminPage.php:133
+msgid "Pause Subscription"
+msgstr ""
+
+#: src/AdminPage.php:134
+msgid "Resume Subscription"
+msgstr ""
+
+#: src/AdminPage.php:136
+msgid "No products available at this time."
+msgstr ""
+
+#: src/AdminPage.php:137
+msgid "Checkout could not be opened. Please try again."
+msgstr ""
+
+#: src/AdminPage.php:139
+msgid "Your download has started."
+msgstr ""
+
+#: src/AdminPage.php:141
+msgid "Reinstall this addon with a fresh copy from gVectors? Your settings and data are kept; changes made directly to the addon's files are lost."
+msgstr ""
+
+#: src/AdminPage.php:142
+msgid "Manual Installation"
+msgstr ""
+
+#: src/AdminPage.php:143
+msgid "WordPress can't install this addon automatically on this site, so install it manually:"
+msgstr ""
+
+#: src/AdminPage.php:144
+msgid "To install this addon manually:"
+msgstr ""
+
+#: src/AdminPage.php:145
+msgid "Download the addon ZIP file."
+msgstr ""
+
+#. translators: %s: "Plugins → Add New Plugin → Upload Plugin" link
+#: src/AdminPage.php:147
+#, php-format
+msgid "Upload it in WordPress: go to %s, choose the ZIP file (don't unzip it), click \"Install Now\" and then \"Activate Plugin\"."
+msgstr ""
+
+#: src/AdminPage.php:148
+msgid "Plugins → Add New Plugin → Upload Plugin"
+msgstr ""
+
+#: src/AdminPage.php:149
+msgid "If that doesn't work (the Upload Plugin button is missing or the upload fails), install it via FTP/SFTP instead, using the same ZIP file:"
+msgstr ""
+
+#. translators: %s: addon folder name
+#: src/AdminPage.php:151
+#, php-format
+msgid "Unzip it on your computer. You will get a folder named %s."
+msgstr ""
+
+#: src/AdminPage.php:152
+msgid "Upload the whole folder to wp-content/plugins/ on your server via FTP/SFTP. Use binary transfer mode and make sure the hidden .addon-signatures.json file is uploaded too (enable \"show hidden files\" in your FTP client) — without it the addon is treated as modified."
+msgstr ""
+
+#: src/AdminPage.php:153
+msgid "Reload this page and click \"Activate\" on the addon (or activate it on the Plugins page)."
+msgstr ""
+
+#: src/AdminPage.php:154
+msgid "The ZIP is signed for this website only."
+msgstr ""
+
+#: src/AdminPage.php:155
+msgid "While WordPress can't install plugins on this site, new addon releases can't be delivered through the standard WordPress update process."
+msgstr ""
+
+#: src/AdminPage.php:156
+msgid "Recommended — get updates immediately:"
+msgstr ""
+
+#: src/AdminPage.php:157
+msgid "restore the default WordPress permissions and let the built-in WordPress updater do the work. Remove DISALLOW_FILE_MODS from wp-config.php (or set it to false) and make sure WordPress can write to wp-content/plugins/ — your hosting provider can help with that. New versions then appear in Dashboard → Updates as soon as they are released and install with one click, like any other plugin, while your license is active."
+msgstr ""
+
+#: src/AdminPage.php:158
+msgid "Tip: if you only want to block code editing in the dashboard, DISALLOW_FILE_EDIT does that without blocking updates."
+msgstr ""
+
+#: src/Services/ActionsService.php:205
+msgid "Failed to load products"
+msgstr ""
+
+#: src/Services/ActionsService.php:221
+#: src/Services/AddonsService.php:1285
+#: src/Services/AddonsService.php:1293
+#: src/Services/AddonsService.php:1311
+#: src/Services/AddonsService.php:1318
+msgid "Permission denied"
+msgstr ""
+
+#: src/Services/ActionsService.php:226
+msgid "Security check failed"
+msgstr ""
+
+#: src/Services/ActionsService.php:246
+#: src/Services/ActionsService.php:657
+#: src/Services/ActionsService.php:725
+#: src/Services/ActionsService.php:782
+#: src/Services/ActionsService.php:806
+#: src/Services/ActionsService.php:830
+#: src/Services/ActionsService.php:932
+msgid "Product ID required"
+msgstr ""
+
+#: src/Services/ActionsService.php:255
+msgid "Failed to load prices"
+msgstr ""
+
+#: src/Services/ActionsService.php:276
+msgid "Failed to check overlap"
+msgstr ""
+
+#: src/Services/ActionsService.php:292
+msgid "Price ID required"
+msgstr ""
+
+#: src/Services/ActionsService.php:310
+msgid "Failed to create checkout"
+msgstr ""
+
+#: src/Services/ActionsService.php:462
+#: src/Services/ActionsService.php:567
+#: src/Services/ActionsService.php:1003
+msgid "Transaction ID required"
+msgstr ""
+
+#: src/Services/ActionsService.php:521
+msgid "Failed to verify transaction"
+msgstr ""
+
+#: src/Services/ActionsService.php:538
+#: src/Services/ActionsService.php:1030
+msgid "License key required"
+msgstr ""
+
+#: src/Services/ActionsService.php:553
+msgid "Failed to activate license"
+msgstr ""
+
+#: src/Services/ActionsService.php:579
+#: src/Services/ActionsService.php:606
+#: src/Services/ActionsService.php:645
+msgid "Licenses activated successfully"
+msgstr ""
+
+#: src/Services/ActionsService.php:582
+msgid "Failed to activate licenses by transaction"
+msgstr ""
+
+#: src/Services/ActionsService.php:619
+msgid "Could not activate. Please check your key."
+msgstr ""
+
+#: src/Services/ActionsService.php:629
+msgid "Your license was linked to this site. It has expired: the addon keeps working, renew it to get updates."
+msgstr ""
+
+#: src/Services/ActionsService.php:632
+msgid "License activated successfully"
+msgstr ""
+
+#: src/Services/ActionsService.php:664
+msgid "License deactivated"
+msgstr ""
+
+#: src/Services/ActionsService.php:666
+msgid "Failed to deactivate license"
+msgstr ""
+
+#: src/Services/ActionsService.php:686
+#: src/Services/LicenseService.php:122
+msgid "Could not reach the license server. Your current license status is preserved. Will retry automatically."
+msgstr ""
+
+#: src/Services/ActionsService.php:695
+msgid "All licenses validated successfully"
+msgstr ""
+
+#: src/Services/ActionsService.php:697
+msgid "Validation complete. Some licenses have issues — check the status column below."
+msgstr ""
+
+#: src/Services/ActionsService.php:699
+msgid "All licenses validated"
+msgstr ""
+
+#: src/Services/ActionsService.php:735
+#: src/Services/AddonsService.php:347
+#: src/Services/AddonsService.php:463
+msgid "Installation failed"
+msgstr ""
+
+#: src/Services/ActionsService.php:746
+#: src/Services/ActionsService.php:764
+msgid "Plugin file required"
+msgstr ""
+
+#: src/Services/ActionsService.php:755
+msgid "Activation failed"
+msgstr ""
+
+#: src/Services/ActionsService.php:773
+msgid "Deactivation failed"
+msgstr ""
+
+#: src/Services/ActionsService.php:792
+msgid "Install & activate failed"
+msgstr ""
+
+#: src/Services/ActionsService.php:816
+msgid "Could not reinstall the addon"
+msgstr ""
+
+#: src/Services/ActionsService.php:839
+#: src/Services/AddonsService.php:249
+msgid "Failed to get download URL"
+msgstr ""
+
+#: src/Services/ActionsService.php:852
+#: src/Services/ActionsService.php:871
+#: src/Services/ActionsService.php:890
+#: src/Services/ActionsService.php:909
+msgid "Subscription ID required"
+msgstr ""
+
+#: src/Services/ActionsService.php:859
+msgid "Subscription will be cancelled at the end of the billing period"
+msgstr ""
+
+#: src/Services/ActionsService.php:861
+msgid "Failed to cancel subscription"
+msgstr ""
+
+#: src/Services/ActionsService.php:878
+msgid "Subscription resumed"
+msgstr ""
+
+#: src/Services/ActionsService.php:880
+msgid "Failed to resume subscription"
+msgstr ""
+
+#: src/Services/ActionsService.php:899
+msgid "Failed to get update URL"
+msgstr ""
+
+#: src/Services/ActionsService.php:918
+msgid "Failed to get portal URL"
+msgstr ""
+
+#: src/Services/ActionsService.php:944
+msgid "Trial started successfully"
+msgstr ""
+
+#: src/Services/ActionsService.php:948
+msgid "Failed to start trial"
+msgstr ""
+
+#: src/Services/ActionsService.php:964
+msgid "Failed to load account"
+msgstr ""
+
+#: src/Services/ActionsService.php:1039
+msgid "Failed to load timeline"
+msgstr ""
+
+#: src/Services/ActionsService.php:1047
+msgid "Cache cleared"
+msgstr ""
+
+#: src/Services/AddonsService.php:139
+msgid "Click \"Reinstall Addon\" for this addon here to replace its files with a clean copy."
+msgstr ""
+
+#. translators: %s: addon folder name
+#: src/Services/AddonsService.php:147
+#, php-format
+msgid "Please install a clean copy with the steps below. When uploading the ZIP in WordPress, choose \"Replace current with uploaded\"; when using FTP/SFTP, delete the \"%s\" folder from wp-content/plugins first."
+msgstr ""
+
+#: src/Services/AddonsService.php:162
+msgid "Could not determine plugin file after installation"
+msgstr ""
+
+#: src/Services/AddonsService.php:173
+msgid "Addon installed and activated successfully"
+msgstr ""
+
+#: src/Services/AddonsService.php:226
+#: src/Services/AddonsService.php:243
+#: src/Services/AddonsService.php:298
+#: src/Services/AddonsService.php:1775
+msgid "No active license for this product"
+msgstr ""
+
+#: src/Services/AddonsService.php:291
+msgid "WordPress is not allowed to install plugins on this site (file modifications are disabled or the plugins folder is not writable). Download the addon ZIP and upload it manually."
+msgstr ""
+
+#: src/Services/AddonsService.php:306
+#: src/Services/AddonsService.php:1849
+msgid "This addon cannot be updated because its files have been modified or are not original. To resolve this, open the gVectors Addons page and click \"Reinstall Addon\" for this addon (your license must be active): its files are replaced with a clean copy and everything works normally again."
+msgstr ""
+
+#: src/Services/AddonsService.php:393
+#: src/Services/AddonsService.php:474
+msgid "Addon installed but signature verification failed. The download may have been corrupted. Please try again."
+msgstr ""
+
+#: src/Services/AddonsService.php:401
+msgid "Addon installed successfully"
+msgstr ""
+
+#: src/Services/AddonsService.php:424
+msgid "Your license isn't active. Renew it to reinstall the addon — it keeps working in the meantime."
+msgstr ""
+
+#: src/Services/AddonsService.php:430
+msgid "This addon is not installed on this site."
+msgstr ""
+
+#: src/Services/AddonsService.php:436
+msgid "WordPress is not allowed to replace plugin files on this site. Download the addon ZIP and upload it manually — when uploading the ZIP in WordPress, choose \"Replace current with uploaded\"."
+msgstr ""
+
+#. translators: %s: addon name
+#: src/Services/AddonsService.php:486
+#, php-format
+msgid "%s was reinstalled and is now verified for this site."
+msgstr ""
+
+#: src/Services/AddonsService.php:1273
+msgid "Only addons from the gVectors store can be managed here. Use the Plugins page for other plugins."
+msgstr ""
+
+#: src/Services/AddonsService.php:1277
+msgid "This addon is active for the whole network. Manage it on the network Plugins page."
+msgstr ""
+
+#: src/Services/AddonsService.php:1303
+msgid "Addon activated successfully"
+msgstr ""
+
+#: src/Services/AddonsService.php:1324
+msgid "Addon deactivated successfully"
+msgstr ""
+
+#: src/Services/AddonsService.php:1785
+msgid "Download failed."
+msgstr ""
+
+#: src/Services/AddonsService.php:1939
+msgid "No valid license found for this addon on this site."
+msgstr ""
+
+#: src/Services/AddonsService.php:1956
+msgid "gVectors Addon Activation Blocked"
+msgstr ""
+
+#: src/Services/AddonsService.php:1959
+msgid "Please install a valid licensed copy from the gVectors Store Addons dashboard."
+msgstr ""
+
+#: src/Services/AddonsService.php:1960
+msgid "Activation Blocked"
+msgstr ""
+
+#: src/Services/AddonsService.php:1971
+msgid "No license was found for this copy on this site. If you bought it on our old gVectors store, enter your old license key on the Addons page to link it to this site."
+msgstr ""
+
+#: src/Services/AddonsService.php:1972
+msgid "File integrity check failed — one or more addon files have been modified."
+msgstr ""
+
+#: src/Services/AddonsService.php:1973
+msgid "Domain mismatch — this addon copy is signed for a different website."
+msgstr ""
+
+#: src/Services/AddonsService.php:1974
+msgid "Missing PHP header signatures — addon files lack required security headers."
+msgstr ""
+
+#: src/Services/AddonsService.php:1975
+msgid "Nulled/patched code detected — this addon appears to be a pirated copy."
+msgstr ""
+
+#: src/Services/AddonsService.php:1978
+msgid "Addon verification failed."
+msgstr ""
+
+#: src/Services/AddonsService.php:2539
+msgid "gVectors: Development Environment Detected"
+msgstr ""
+
+#: src/Services/AddonsService.php:2540
+msgid "This site is running in a development environment. Some features, including gVectors-Addons updates are disabled. Please contact your developer to configure the site for production."
+msgstr ""
+
+#: src/Services/AddonsService.php:2545
+msgid "Dismiss for 7 days"
+msgstr ""
+
+#: src/Services/AddonsService.php:2601
+msgid "Transaction ID"
+msgstr ""
+
+#: src/Services/AddonsService.php:2623
+msgid "gVectors: Active Licenses on Development Domain"
+msgstr ""
+
+#: src/Services/AddonsService.php:2624
+msgid "You have active addon licenses on this development/staging site. Before deploying to production, note the Transaction IDs or License Keys below, deactivate all licenses from this domain, then re-activate them on your live site using the Transaction ID or License Key:"
+msgstr ""
+
+#. translators: %s: link to the gVectors Store Addons page
+#: src/Services/AddonsService.php:2631
+#, php-format
+msgid "On your production site go to %s and activate each license using its Transaction ID or License Key."
+msgstr ""
+
+#: src/Services/AddonsService.php:2632
+msgid "gVectors Store Addons"
+msgstr ""
+
+#: src/Services/AddonsService.php:2635
+msgid "Dismiss for 24 hours"
+msgstr ""
+
+#: src/Services/AddonsService.php:2670
+msgid "File integrity check failed — files have been modified."
+msgstr ""
+
+#: src/Services/AddonsService.php:2671
+msgid "We couldn't find a license for this addon on this domain."
+msgstr ""
+
+#: src/Services/AddonsService.php:2672
+msgid "Domain signature mismatch — this addon was licensed for a different website."
+msgstr ""
+
+#: src/Services/AddonsService.php:2673
+msgid "Missing file header signatures — files have been stripped of authorization data."
+msgstr ""
+
+#: src/Services/AddonsService.php:2674
+msgid "Suspicious code patterns detected — this appears to be a nulled or patched version."
+msgstr ""
+
+#: src/Services/AddonsService.php:2686
+msgid "This addon has been deactivated on:"
+msgstr ""
+
+#: src/Services/AddonsService.php:2692
+msgid "The addon keeps working. Only its files need to be replaced with a clean copy."
+msgstr ""
+
+#. translators: %d: number of days left
+#: src/Services/AddonsService.php:2708
+#, php-format
+msgid "This addon will be automatically deactivated in %d day(s) if not resolved."
+msgstr ""
+
+#: src/Services/AddonsService.php:2715
+msgid "This addon will be deactivated on the next security check."
+msgstr ""
+
+#: src/Services/AddonsService.php:2729
+#: src/Services/AddonsService.php:2737
+msgid "gVectors Security Alert — Addon Files Not Verified"
+msgstr ""
+
+#. translators: %s: Addons Store page link
+#: src/Services/AddonsService.php:2732
+#, php-format
+msgid "Your license is active: open the %s page and click \"Reinstall Addon\" for this addon to replace its files with a clean copy."
+msgstr ""
+
+#. translators: %s: Addons Store page link
+#: src/Services/AddonsService.php:2740
+#, php-format
+msgid "Your license for this addon is not active. Renew it on the %s page, then click \"Reinstall Addon\" there to replace its files with a clean copy."
+msgstr ""
+
+#: src/Services/AddonsService.php:2744
+msgid "gVectors — License Not Found for This Site"
+msgstr ""
+
+#. translators: %s: Addons Store page link
+#: src/Services/AddonsService.php:2747
+#, php-format
+msgid "If you bought this addon on our old gVectors store, enter your old license key in the license field of the %s page: it will be linked to this site and this notice disappears. Otherwise, please purchase a license there."
+msgstr ""
+
+#: src/Services/AddonsService.php:2751
+msgid "gVectors Security Alert — Unauthorized Addon Detected"
+msgstr ""
+
+#. translators: %s: Addons Store page link
+#: src/Services/AddonsService.php:2754
+#, php-format
+msgid "Please purchase a valid license at %s or remove the unauthorized addon."
+msgstr ""
+
+#: src/Services/AddonsService.php:2774
+#: src/Services/AddonsService.php:2926
+#: src/Services/AddonsService.php:2990
+msgid "Dismiss for 5 days"
+msgstr ""
+
+#. translators: %1$s: URL of the Addons Store page
+#: src/Services/AddonsService.php:2858
+#, php-format
+msgid "Warning: your license is not active. Please <a href=\"%1$s\">activate your existing license</a> or <a href=\"%1$s\">purchase a new one</a> to receive updates."
+msgstr ""
+
+#. translators: 1: new version number, 2: installed version number
+#: src/Services/AddonsService.php:2896
+#, php-format
+msgid "A new version (%1$s) is available but your current version (%2$s) cannot be updated without an active subscription."
+msgstr ""
+
+#: src/Services/AddonsService.php:2913
+msgid "gVectors License Expired:"
+msgstr ""
+
+#. translators: %s: addon name
+#: src/Services/AddonsService.php:2916
+#, php-format
+msgid "Your license for \"%s\" has expired. The addon will continue to work, but you will not receive updates or support."
+msgstr ""
+
+#. translators: %s: Addons Store page link
+#: src/Services/AddonsService.php:2922
+#, php-format
+msgid "Renew your subscription at %s to receive updates and support."
+msgstr ""
+
+#: src/Services/AddonsService.php:2972
+msgid "gVectors Addon — Legacy License:"
+msgstr ""
+
+#. translators: %s: addon name
+#: src/Services/AddonsService.php:2975
+#, php-format
+msgid "Your \"%s\" addon is using a legacy license that has expired. The addon will continue to work without any issues, but automatic updates are not available."
+msgstr ""
+
+#. translators: %1$s: Addons Store page link
+#: src/Services/AddonsService.php:2983
+#, php-format
+msgid "To receive new updates, please purchase a new subscription at the %1$s. After completing the transaction, re-download and install the addon to get the latest version with full license activation."
+msgstr ""
+
+#: src/Services/AddonsService.php:2987
+msgid "Addons Store"
+msgstr ""
+
+#: src/Services/LicenseService.php:683
+msgid "Not Licensed"
+msgstr ""
+
+#: src/Services/LicenseService.php:690
+msgid "Past Due"
+msgstr ""
+
+#: src/Services/LicenseService.php:691
+msgid "Paused"
+msgstr ""
+
+#: src/Services/LicenseService.php:692
+msgid "Refunded"
+msgstr ""
+
+#: src/Services/LicenseService.php:693
+msgid "Invalid"
+msgstr ""
+
+#: src/Services/LicenseService.php:698
+msgid "Unknown"
+msgstr ""
+
+#: src/Services/StorePromoService.php:188
+msgid "Browse All"
+msgstr ""
+
+#: src/Services/StorePromoService.php:194
+msgid "Dismiss this notice."
+msgstr ""

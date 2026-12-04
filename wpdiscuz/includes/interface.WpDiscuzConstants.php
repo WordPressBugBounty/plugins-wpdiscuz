@@ -14,6 +14,9 @@ interface WpDiscuzConstants {
     const OPTION_SLUG_HASH_KEY = "wc_hash_key";
     const OPTION_SLUG_NONCE_DATA = "wpdiscuz_nonce_data";
     const OPTION_SLUG_LEGACY_CACHE_SCAN = "wpdiscuz_legacy_cache_scan";
+    const OPTION_SLUG_LEGACY_CACHE_ENUM = "wpdiscuz_legacy_cache_enum";
+    const OPTION_SLUG_LEGACY_CACHE_ENUM_PROGRESS = "wpdiscuz_legacy_cache_enum_progress";
+    const OPTION_SLUG_FIRST_VERSION = "wpdiscuz_first_version";
     const OPTION_SLUG_SHOW_VOTE_REG_MESSAGE = "wpdiscuz_show_vote_regenerate_message";
     const OPTION_SLUG_SHOW_CLOSED_REG_MESSAGE = "wpdiscuz_show_closed_regenerate_message";
     const OPTION_SLUG_SHOW_VOTE_DATA_REG_MESSAGE = "wpdiscuz_show_vote_data_regenerate_message";
@@ -51,6 +54,7 @@ interface WpDiscuzConstants {
     const META_KEY_CLOSED = "wpdiscuz_closed";
     const META_KEY_FEEDBACK_FORM_ID = "wpdiscuz_feedback_form_id";
     const META_KEY_LAST_EDITED_AT = "wpdiscuz_last_edited_at";
+    const META_KEY_GUEST_EDIT_TOKEN = "wpdiscuz_guest_edit_token";
     const META_KEY_LAST_EDITED_BY = "wpdiscuz_last_edited_by";
     /* === SUBSCRIPTION TYPES === */
     const SUBSCRIPTION_POST = "post";
@@ -59,6 +63,8 @@ interface WpDiscuzConstants {
     /* === TRANSIENT KEYS === */
     const TRS_POSTS_AUTHORS = "wpdiscuz_posts_authors";
     const TRS_LEGACY_CACHE_CLEANUP = "wpdiscuz_legacy_cache_cleanup";
+    const TRS_LEGACY_CACHE_STALL = "wpdiscuz_legacy_cache_stall_";
+    const TRS_LEGACY_CACHE_PROBE = "wpdiscuz_legacy_cache_probe";
     /* === COOKIES === */
     const COOKIE_HIDE_BUBBLE_HINT = "wpdiscuz_hide_bubble_hint";
     /* === CACHE === */
@@ -69,6 +75,7 @@ interface WpDiscuzConstants {
     const USERS_CACHE_SUBDIR = "users/";
     const EXTRA_CACHE_DIR = "extra/";
     const LEGACY_CACHE_CLEANUP_ACTION = "wpdiscuz_delete_legacy_cache";
+    const LEGACY_CACHE_ENUM_ACTION = "wpdiscuz_delete_legacy_cache_names";
     /* === STICKY COMMENTS === */
     const WPDISCUZ_STICKY_COMMENT = "wpdiscuz_sticky";
     /* === PRIVATE COMMENTS === */
@@ -85,6 +92,9 @@ interface WpDiscuzConstants {
     const POSTMETA_RATING_SEPARATE_COUNT = "wpdiscuz_post_rating_count_";
     /* === USER CONTENT === */
     const TRS_USER_HASH = "wpdiscuz_user_hash_";
+    const ACTION_REQUEST_GUEST_EMAIL = "wpdRequestGuestEmailVerification";
+    const ACTION_VERIFY_GUEST_EMAIL = "wpdVerifyGuestEmail";
+    const ACTION_FORGET_GUEST_DATA = "wpdForgetGuestData";
     /* === SOCIAL LOGIN */
     const WPDISCUZ_SOCIAL_PROVIDER_KEY = "wpdiscuz_social_provider";
     /* === USER META */

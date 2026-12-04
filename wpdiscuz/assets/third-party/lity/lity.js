@@ -609,15 +609,23 @@
             target.preventDefault();
             opener = $(this);
             target = opener.data('lity-target') || opener.attr('rel') || opener.attr('src');
+            // Security hardening: wpDiscuz only ever opens inline "#id" targets.
+            // Reject anything else so a user-controlled attribute (rel/src/data-*)
+            // that survives wp_kses can never reach jQuery's HTML parser via $(target).
+            if (typeof target !== 'string' || !/^#[\w-]+$/.test(target)) {
+                return;
+            }
+            // Attribute-driven opens are always inline. Never fall back to the
+            // iframe handler, which would frame the current page for a missing #id.
+            options = $.extend({handler: 'inline'}, options);
         }
 
         var instance = new Lity(
                 target,
-                $.extend(
-                        {},
-                        opener.data('lity-options') || opener.data('lity'),
-                        options
-                        ),
+                // Security hardening: never read options from the opener element.
+                // data-lity / data-lity-options could carry a "template" (or another
+                // DOM-bearing key) that lity parses via $(options.template).
+                $.extend({}, options),
                 opener,
                 document.activeElement
                 );

@@ -222,6 +222,10 @@ if (!defined("ABSPATH")) {
     <div class="wpd-opt-name">
         <label for="isCacheEnabled"><?php echo esc_html($setting["options"]["isCacheEnabled"]["label"]) ?></label>
         <p class="wpd-desc"><?php echo esc_html($setting["options"]["isCacheEnabled"]["description"]) ?></p>
+        <?php if (WpdiscuzCache::isRemoteUploadsDir()) : ?>
+            <?php /* translators: %s: PHP stream wrapper scheme of the uploads directory, e.g. vip */ ?>
+            <p class="wpd-desc"><strong><?php echo esc_html(sprintf(__("Caching is not used on this hosting: the uploads directory is a remote file system (%s://). Reading cached files from it would be slower than the database, and cached files could not be refreshed reliably.", "wpdiscuz"), WpdiscuzCache::getUploadsScheme())) ?></strong></p>
+        <?php endif; ?>
     </div>
     <div class="wpd-opt-input">
         <div class="wpd-switcher">

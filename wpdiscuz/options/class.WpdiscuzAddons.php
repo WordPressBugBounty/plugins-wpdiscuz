@@ -4,7 +4,12 @@ if (!defined("ABSPATH")) {
     exit();
 }
 
+use gVectors\License\LicenseModule;
+
 class WpdiscuzAddons implements WpDiscuzConstants {
+
+    private const ADDONS_STORE_PROMO_VERSION = "1";
+    private const ADDONS_STORE_PROMO_DISMISSED = "wpdiscuz_addons_store_promo_dismissed";
 
     /**
      * @var WpdiscuzOptions
@@ -28,11 +33,92 @@ class WpdiscuzAddons implements WpDiscuzConstants {
             add_action("wpdiscuz_addons_check", [$this, "addonsCheck"]);
             add_action("wp_ajax_dismiss_wpdiscuz_addon_note", [$this, "dismissAddonNote"]);
             add_action("admin_notices", [$this, "adminNotices"]);
+
+            if (is_admin()) {
+                // The wpDiscuz settings screen clears admin notices on current_screen.
+                add_action("admin_head", function () {
+                    add_action("admin_notices", [$this, "addonsStorePromo"]);
+                });
+                add_action("wp_ajax_wpdDismissAddonsStorePromo", [$this, "dismissAddonsStorePromo"]);
+            }
         }
     }
 
 
+    public static function canUseAddonsStore() {
+        return current_user_can("activate_plugins")
+               && is_callable([LicenseModule::class, "getActionsService"])
+               && LicenseModule::getActionsService("wpdiscuz") !== null;
+    }
+
+    public function addonsStorePromo() {
+        global $plugin_page;
+
+        if ($plugin_page === self::PAGE_ADDONS || !current_user_can("manage_options") || !self::canUseAddonsStore()) {
+            return;
+        }
+
+        if (get_user_meta(get_current_user_id(), self::ADDONS_STORE_PROMO_DISMISSED, true) === self::ADDONS_STORE_PROMO_VERSION) {
+            return;
+        }
+
+        $addons = array_diff_key($this->addons, ["bundle" => true, "tenor" => true]);
+        $thumbs = array_slice(array_column($addons, "thumb"), 0, 10);
+        ?>
+        <div class="notice notice-info wpdiscuz-addons-store-promo is-dismissible" style="padding: 15px 12px; border-inline-start-color: #009149;">
+            <div style="display: flex; align-items: flex-start; gap: 15px;">
+                <span class="dashicons dashicons-store" aria-hidden="true" style="flex-shrink: 0; font-size: 50px; width: 50px; height: 50px; color: #07b290;"></span>
+                <div style="flex: 1; min-width: 0;">
+                    <p style="font-size: 16px; font-weight: 600; margin: 0 0 6px; color: #1d2327; padding-inline-end: 26px;">
+                        <?php
+                        printf(
+                            /* translators: %s: "Directly in Your Dashboard" in a highlighted span. */
+                            esc_html__("Get Your wpDiscuz Addon Licenses %s", "wpdiscuz"),
+                            '<span style="background: linear-gradient(90deg, #1d2327, #ff6d00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">'
+                                . esc_html__("Directly in Your Dashboard", "wpdiscuz") . '</span>'
+                        );
+                        ?>
+                    </p>
+                    <p style="font-size: 15px; margin: 0 0 12px; color: #50575e;">
+                        <?php esc_html_e("You can now purchase, install, and manage wpDiscuz addons directly from the Addons page in your WordPress dashboard. Activate licenses, get automatic updates, and extend your comment section with just a few clicks.", "wpdiscuz"); ?>
+                    </p>
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <?php foreach ($thumbs as $thumb) { ?>
+                            <img src="<?php echo esc_url($thumb); ?>" alt="" width="30" height="30" style="border-radius: 3px; object-fit: cover;">
+                        <?php } ?>
+                        <a href="<?php echo esc_url(admin_url("admin.php?page=" . self::PAGE_ADDONS)); ?>" class="button" style="height: 30px; line-height: 28px; padding: 0 22px; font-size: 13px; min-height: 30px; border-color: #009149; color: #07b290;">
+                            <?php esc_html_e("Browse All", "wpdiscuz"); ?> &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            jQuery(document).on("click", ".wpdiscuz-addons-store-promo .notice-dismiss", function () {
+                jQuery.post(ajaxurl, {
+                    action: "wpdDismissAddonsStorePromo",
+                    _ajax_nonce: "<?php echo esc_js(wp_create_nonce("wpdDismissAddonsStorePromo")); ?>"
+                });
+            });
+        </script>
+        <?php
+    }
+
+    public function dismissAddonsStorePromo() {
+        check_ajax_referer("wpdDismissAddonsStorePromo");
+        if (!current_user_can("manage_options") || !self::canUseAddonsStore()) {
+            wp_send_json_error(null, 403);
+        }
+
+        update_user_meta(get_current_user_id(), self::ADDONS_STORE_PROMO_DISMISSED, self::ADDONS_STORE_PROMO_VERSION);
+        wp_send_json_success();
+    }
+
     public function addonsMenu() {
+        if (self::canUseAddonsStore()) {
+            return;
+        }
+
         add_submenu_page(self::PAGE_WPDISCUZ,
             "&raquo; " . esc_html__("Addons", "wpdiscuz"),
             "&raquo; " . esc_html__("Addons", "wpdiscuz"),

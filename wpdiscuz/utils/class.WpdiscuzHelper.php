@@ -5,6 +5,15 @@ if (!defined("ABSPATH")) {
 
 class WpdiscuzHelper implements WpDiscuzConstants {
 
+    /** User meta prefix (+ blog id + "_" + post id): the member passed the post's current password; value: password hash. */
+    const PASSWORD_PARTICIPANT_META = "_wpdiscuz_pw_participant_";
+    /** Comment meta: the post, author account and password a new comment was written under ("<post id>:<account key>:<password hash>"). */
+    const PASSWORD_COMMENT_META = "_wpdiscuz_pw_checked";
+
+    /** @var string|null Verified mailbox for this request. */
+    private $verifiedGuestEmail = null;
+    private $provenGuestEmail = null;
+
     private static $spoilerPattern = '@\[(\[?)(spoiler)(?![\w-])([^\]\/]*(?:\/(?!\])[^\]\/]*)*?)(?:(\/)\]|\](?:([^\[]*+(?:\[(?!\/\2\])[^\[]*+)*+)\[\/\2\])?)(\]?)@isu';
     private static $inlineFormPattern = '@\[(\[?)(wpdiscuz\-feedback)(?![\w-])([^\]\/]*(?:\/(?!\])[^\]\/]*)*?)(?:(\/)\]|\](?:([^\[]*+(?:\[(?!\/\2\])[^\[]*+)*+)\[\/\2\])?)(\]?)@isu';
     private static $inlineFormAttsPattern = '@([\w-]+)\s*=\s*\'([^\']*)\'(?:\s|$)|([\w-]+)\s*=\s*\'([^\']*)\'(?:\s|$)|([\w-]+)\s*=\s*([^\s\']+)(?:\s|$)|\'([^\']*)\'(?:\s|$)|\'([^\']*)\'(?:\s|$)|(\S+)(?:\s|$)@isu';
@@ -21,6 +30,8 @@ class WpdiscuzHelper implements WpDiscuzConstants {
     private $wpdiscuzForm;
     private static $current_time;
     private $avatars;
+    private const META_KEY_SHORTCODE_PROVENANCE = "_wpdiscuz_shortcode_provenance";
+    private $previousCommentBodyHashes = [];
 
     public function __construct($options, $dbManager, $wpdiscuzForm) {
         $this->options      = $options;
@@ -38,8 +49,19 @@ class WpdiscuzHelper implements WpDiscuzConstants {
             add_filter("comment_text", [$this, "doShortcode"], 10, 3);
         }
         add_filter("comment_text", [$this, "multipleBlockquotesToOne"], 100);
+        add_action("comment_post", [$this, "rememberGuestComment"], 10, 3);
+        add_action("wp_insert_comment", [$this, "recordInsertedCommentWriter"], 1, 2);
         add_filter("wp_update_comment_data", [$this, "commentDataArr"], 10, 3);
+        add_action("edit_comment", [$this, "recordEditedCommentWriter"], 1, 2);
         add_action("post_updated", [$this, "checkFeedbackShortcodes"], 10, 3);
+        // participation in a password-protected post is recorded only where the password was checked
+        add_action("comment_post", [$this, "recordPasswordComment"], 5, 3);
+        add_action("transition_comment_status", [$this, "recordPasswordCommentApproval"], 10, 3);
+        add_action("wpdiscuz_add_email_notification_success", [$this, "recordPasswordSubscription"], 10, 5);
+        add_action("rest_insert_comment", [$this, "recordPasswordRestComment"], 10, 3);
+        add_action("deleted_post", [$this, "forgetPasswordParticipants"], 10, 1);
+        add_action("wp_delete_site", [$this, "forgetSitePasswordParticipants"], 10, 1);
+        add_action("deleted_user", [$this, "forgetUserPasswordComments"], 10, 1);
         add_action("update_postmeta", [$this, "checkMetaFeedbackShortcodes"], 10, 4);
         add_action("added_post_meta", [$this, "checkMetaFeedbackShortcodes"], 10, 4);
         add_filter("comment_row_actions", [$this, "commentRowStickAction"], 10, 2);
@@ -102,19 +124,75 @@ class WpdiscuzHelper implements WpDiscuzConstants {
         $allowedtags["cite"]       = [];
         $allowedtags["strike"]     = [];
         $allowedtags["del"]        = ["datetime" => true];
+        // No id, title or contenteditable on a span: wpDiscuz's scripts look elements up by
+        // id and the attachment lightbox printed the title as HTML, so a commenter could
+        // hijack both with a crafted span. class and data-name are what the editor's
+        // emoji and sticker blots need.
         $allowedtags["span"]       = [
-            "id"              => true,
-            "class"           => true,
-            "title"           => true,
-            "contenteditable" => true,
-            "data-name"       => true
+            "class"     => true,
+            "data-name" => true
         ];
         $allowedtags["pre"]        = ["class" => true, "spellcheck" => true];
 
         return apply_filters("wpdiscuz_allowedtags", $allowedtags);
     }
 
-    public function filterCommentText($commentContent) {
+    /**
+     * wp_update_comment() for a comment that wpDiscuz renders.
+     *
+     * When the comment author has no unfiltered_html capability, WordPress runs
+     * the whole merged comment row, the stored content included, through its own
+     * kses on every update with the narrow allow-list of core comments (no p, ul,
+     * li, pre, br, span attributes) and then drops every span class that is not a
+     * Notes mention. A comment saved with wpDiscuz's richer allow-list lost its
+     * paragraphs, lists, code blocks and emoji on any update, even one that only
+     * changed the karma or the comment type. The core pass now runs with the same
+     * allow-list the comment was saved with, and the class names reserved for
+     * wpDiscuz are stripped the same way they are on save.
+     */
+    public function updateComment($commentarr, $wpError = false) {
+        $noteFilter    = "_wp_kses_sanitize_note_mention_classes";
+        $notePriority  = has_filter("pre_comment_content", $noteFilter);
+        if ($notePriority !== false) {
+            remove_filter("pre_comment_content", $noteFilter, $notePriority);
+        }
+        add_filter("wp_kses_allowed_html", [$this, "allowedHtmlForCommentUpdate"], 99, 2);
+        add_filter("pre_comment_content", [$this, "stripReservedClassesOnUpdate"], 12);
+        try {
+            return wp_update_comment($commentarr, $wpError);
+        } finally {
+            // restored even when a hook on the update throws, so the wider list never outlives the call
+            remove_filter("pre_comment_content", [$this, "stripReservedClassesOnUpdate"], 12);
+            remove_filter("wp_kses_allowed_html", [$this, "allowedHtmlForCommentUpdate"], 99);
+            if ($notePriority !== false) {
+                add_filter("pre_comment_content", $noteFilter, $notePriority);
+            }
+        }
+    }
+
+    public function allowedHtmlForCommentUpdate($allowedTags, $context) {
+        if ($context !== "pre_comment_content") {
+            return $allowedTags;
+        }
+        // Without an editor and quick tags a comment is saved with no tags at all, so the
+        // core list is kept there: an update must never filter harder than core does.
+        if ($this->options->form["richEditor"] === "none" && $this->options->form["enableQuickTags"] === 0) {
+            return $allowedTags;
+        }
+
+        return $this->filterKses();
+    }
+
+    public function stripReservedClassesOnUpdate($content) {
+        // WordPress adds wp_filter_kses to this hook only when the author has no unfiltered_html
+        if (has_filter("pre_comment_content", "wp_filter_kses") === false) {
+            return $content;
+        }
+
+        return wp_slash($this->stripReservedClasses(wp_unslash($content)));
+    }
+
+    public function filterCommentText($commentContent, $stripReservedClasses = true) {
         if (!current_user_can("unfiltered_html")) {
             kses_remove_filters();
             if ($this->options->form["richEditor"] === "none" && $this->options->form["enableQuickTags"] === 0) {
@@ -123,9 +201,71 @@ class WpdiscuzHelper implements WpDiscuzConstants {
                 $allowedTags = $this->filterKses();
             }
             $commentContent = wp_kses($commentContent, $allowedTags);
+            if ($stripReservedClasses) {
+                $commentContent = $this->stripReservedClasses($commentContent);
+            }
         }
 
         return $commentContent;
+    }
+
+    /**
+     * Removes from comment markup the class names that wpDiscuz and its addons bind their
+     * behaviour and styling to. The allow-list keeps "class" because the editor's emoji and
+     * sticker blots need it, but a comment carrying e.g. "wpd-reply-button" or "wmu-lightbox"
+     * would be handled by the plugin's delegated click handlers and lightbox as if it were
+     * the plugin's own markup. Runs on the output of wp_kses(), so attributes are well formed.
+     */
+    public function stripReservedClasses($content) {
+        if (stripos($content, "class") === false) {
+            return $content;
+        }
+        // Prefixes of the class names the core and the addons bind handlers and styles to
+        // (a class is reserved when it equals a prefix or continues it with "-" or "_").
+        // Addons that introduce another prefix can add it through the filter.
+        $prefixes = apply_filters("wpdiscuz_reserved_class_prefixes", [
+            "wpd", "wpdiscuz", "wc", "wcf", "wmu", "lity", // core
+            "wcai", "wam", "wac", "wpav", "we", "wou", "wpdr", "wfc", "fc", "comment_flag", "wr", "wpds", "ucm", "wun", "wv", // addons
+        ]);
+        if (!$prefixes) {
+            return $content;
+        }
+        $prefixPattern = implode("|", array_map(static function ($prefix) {
+            return preg_quote($prefix, "/");
+        }, $prefixes));
+        $pattern = '/^(?:' . $prefixPattern . ')(?:[-_]|$)/i';
+        // Keep classes the editor writes to size emoji and sticker blots.
+        $allowed  = array_map("strtolower", apply_filters("wpdiscuz_allowed_content_classes", ["wpd-content-em", "wpd-content-sticker"]));
+        $tags     = new WP_HTML_Tag_Processor($content);
+        while ($tags->next_tag()) {
+            $value = $tags->get_attribute("class");
+            if (!is_string($value) || $value === "") {
+                continue;
+            }
+            $classes = preg_split('/[ \t\n\r\f]+/', $value, -1, PREG_SPLIT_NO_EMPTY);
+            $kept    = array_filter($classes, static function ($class) use ($pattern, $allowed) {
+                return in_array(strtolower($class), $allowed, true) || !preg_match($pattern, $class);
+            });
+            if (count($kept) === count($classes)) {
+                continue;
+            }
+            if (!$kept) {
+                $tags->remove_attribute("class");
+                continue;
+            }
+            $value = implode(" ", $kept);
+            if (strpos($value, "&") !== false) {
+                // Older versions normalize entities when setting an attribute. Use a numeric
+                // reference so a literal ampersand followed by entity text stays literal.
+                $tags->set_attribute("class", "&amp;");
+                if ($tags->get_attribute("class") !== "&amp;") {
+                    $value = str_replace("&", "&#38;", $value);
+                }
+            }
+            $tags->set_attribute("class", $value);
+        }
+
+        return $tags->get_updated_html();
     }
 
     public function dateDiff($datetime) {
@@ -220,6 +360,28 @@ class WpdiscuzHelper implements WpDiscuzConstants {
         }
     }
 
+    /**
+     * Comment types that WordPress keeps out of the comment list and wpDiscuz never shows: block editor notes
+     * (WordPress 6.9+) and note reactions (7.2+). They are stored as approved comments of the post itself.
+     *
+     * @return string[]
+     */
+    public static function getHiddenCommentTypes() {
+        $types = apply_filters("wpdiscuz_hidden_comment_types", ["note", "reaction"]);
+        return array_values(array_unique(array_filter(array_map("strval", array_filter((array) $types, "is_scalar")), "strlen")));
+    }
+
+    /**
+     * Whether wpDiscuz may show, vote on, reply to, edit or otherwise act on this comment: false for the types in
+     * getHiddenCommentTypes().
+     *
+     * @param WP_Comment|int $comment
+     */
+    public static function isCommentTypeShown($comment) {
+        $comment = $comment instanceof WP_Comment ? $comment : WP_Comment::get_instance((int) $comment);
+        return $comment instanceof WP_Comment && !in_array((string) $comment->comment_type, self::getHiddenCommentTypes(), true);
+    }
+
     public static function canCurrentUserAccessPost($post) {
         if (!$post) {
             return false;
@@ -229,11 +391,215 @@ class WpdiscuzHelper implements WpDiscuzConstants {
             return false;
         }
 
+        // a type the site does not show publicly and wpDiscuz does not serve (reusable blocks, navigation menus,
+        // other plugins' internal records) is only for those who can edit the post
+        if (!self::isPostTypeServed($post) && !(get_post_type_object($post->post_type) && is_user_logged_in() && current_user_can('edit_post', $post->ID))) {
+            return false;
+        }
+
         if ('publish' === $post->post_status) {
             return true;
         }
 
         return is_user_logged_in() && current_user_can('read_post', $post->ID);
+    }
+
+    /**
+     * Whether wpDiscuz serves comments for this post's type: the type is registered and either publicly viewable or
+     * given a wpDiscuz comment form (for the type or for this post), as lessons of an LMS shown inside their course are.
+     */
+    public static function isPostTypeServed($post) {
+        $post = get_post($post);
+        if (!$post || !get_post_type_object($post->post_type)) {
+            return false;
+        }
+        if (is_post_type_viewable($post->post_type)) {
+            $served = true;
+        } else {
+            $wpdiscuz = function_exists("wpDiscuz") ? wpDiscuz() : null;
+            $served   = $wpdiscuz && isset($wpdiscuz->wpdiscuzForm) && method_exists($wpdiscuz->wpdiscuzForm, "getPostFormID") && $wpdiscuz->wpdiscuzForm->getPostFormID($post->ID) > 0;
+        }
+
+        /**
+         * Whether wpDiscuz serves comments for this post's type. A site that loads wpDiscuz on a type that is not
+         * publicly viewable and has no wpDiscuz form (for example through the is_load_wpdiscuz filter) can allow it
+         * here. Types that are not registered are never served.
+         *
+         * @param bool    $served
+         * @param WP_Post $post
+         */
+        return (bool) apply_filters("wpdiscuz_is_post_type_served", $served, $post);
+    }
+
+    /**
+     * Whether a member took part in a post: an approved comment of theirs on it, or a confirmed subscription to it with
+     * their account's current e-mail address. On a password-protected post the member must also have passed its current
+     * password: that is recorded only where WordPress or wpDiscuz checked it (a new comment through wp_new_comment(),
+     * a subscription through wpDiscuz), bound to the post and the password. A comment moved or imported onto the post,
+     * or written before the password changed, does not count; a post protected before wpDiscuz 7.7.1 has no
+     * participants until members comment or subscribe again. Guests never count.
+     * Answered once a request per member and post, until a comment changes.
+     *
+     * @param int $userId
+     * @param int $postId
+     * @return bool
+     * @since 7.7.1
+     */
+    public static function isPostParticipant($userId, $postId) {
+        global $wpdb;
+        $userId = (int)$userId;
+        $postId = (int)$postId;
+        if ($userId <= 0 || $postId <= 0) {
+            return false;
+        }
+        $post = get_post($postId);
+        if (!$post) {
+            return false;
+        }
+        $hash = "";
+        if (self::isProtected($post)) {
+            $hash = self::passwordHash($post);
+            if (get_user_meta($userId, self::participantMetaKey($postId), true) !== $hash) {
+                return false;
+            }
+        }
+        static $known = [];
+        $key = get_current_blog_id() . ":" . $userId . ":" . $postId . ":" . $hash . ":" . wp_cache_get_last_changed("comment"); // per site after switch_to_blog()
+        if (isset($known[$key])) {
+            return $known[$key];
+        }
+        // still taking part: an approved comment or a confirmed subscription now (a member whose only comment was marked
+        // spam or deleted no longer counts, unless they keep a reply subscription made when they passed the password)
+        $participant = (bool)$wpdb->get_var($wpdb->prepare("SELECT 1 FROM `{$wpdb->comments}` WHERE `comment_post_ID` = %d AND `user_id` = %d AND `comment_approved` = '1' LIMIT 1", $postId, $userId));
+        if (!$participant) {
+            $user  = get_userdata($userId);
+            $email = $user ? trim((string)$user->user_email) : "";
+            $participant = $email !== "" && (bool)$wpdb->get_var($wpdb->prepare("SELECT 1 FROM `{$wpdb->prefix}wc_comments_subscription` WHERE `post_id` = %d AND `email` = %s AND `confirm` = 1 LIMIT 1", $postId, $email));
+        }
+        $known[$key] = $participant;
+
+        return $participant;
+    }
+
+    /**
+     * comment_post: a member's new comment on a protected post, written by that member in this request with the password
+     * passed (WordPress's password cookie, or the right to edit the post). A comment wp_new_comment() saves for someone
+     * else, or after the password changed in between, records nothing.
+     */
+    public function recordPasswordComment($commentId, $approved, $commentData) {
+        $post   = get_post(isset($commentData["comment_post_ID"]) ? (int)$commentData["comment_post_ID"] : 0);
+        $userId = isset($commentData["user_id"]) ? (int)$commentData["user_id"] : 0;
+        if (!$post || !self::isProtected($post) || !self::passedPasswordNow($post, $userId)) {
+            return;
+        }
+        update_comment_meta($commentId, self::PASSWORD_COMMENT_META, $post->ID . ":" . self::accountKey($userId) . ":" . self::passwordHash($post));
+        if ((string)$approved === "1") {
+            update_user_meta($userId, self::participantMetaKey($post->ID), self::passwordHash($post));
+        }
+    }
+
+    /**
+     * rest_insert_comment: the REST API creates comments with wp_insert_comment() (no comment_post) after checking the
+     * post's password from the request. The member's own new comment is recorded like one from the comment form.
+     */
+    public function recordPasswordRestComment($comment, $request, $creating) {
+        if (!$creating || !($comment instanceof WP_Comment)) {
+            return;
+        }
+        $post   = get_post($comment->comment_post_ID);
+        $userId = (int)$comment->user_id;
+        if (!$post || !self::isProtected($post) || $userId <= 0 || $userId !== get_current_user_id()) {
+            return;
+        }
+        $password = is_object($request) && method_exists($request, "get_param") ? (string)$request->get_param("password") : "";
+        // as the REST API itself accepts it: the password parameter, the password cookie, or the right to edit the post
+        if (!hash_equals((string)$post->post_password, $password) && post_password_required($post) && !current_user_can("edit_post", $post->ID)) {
+            return;
+        }
+        update_comment_meta($comment->comment_ID, self::PASSWORD_COMMENT_META, $post->ID . ":" . self::accountKey($userId) . ":" . self::passwordHash($post));
+        if ((string)$comment->comment_approved === "1") {
+            update_user_meta($userId, self::participantMetaKey($post->ID), self::passwordHash($post));
+        }
+    }
+
+    /**
+     * A held comment approved later: its author passed the password when the comment was written under the current one,
+     * on this post, by this author (a comment moved, re-attributed or written under an older password records nothing).
+     */
+    public function recordPasswordCommentApproval($newStatus, $oldStatus, $comment) {
+        if ($newStatus !== "approved" || !($comment instanceof WP_Comment) || !(int)$comment->user_id || !get_userdata((int)$comment->user_id)) {
+            return;
+        }
+        $post = get_post($comment->comment_post_ID);
+        if ($post && self::isProtected($post) && get_comment_meta($comment->comment_ID, self::PASSWORD_COMMENT_META, true) === $post->ID . ":" . self::accountKey((int)$comment->user_id) . ":" . self::passwordHash($post)) {
+            update_user_meta((int)$comment->user_id, self::participantMetaKey($post->ID), self::passwordHash($post));
+        }
+    }
+
+    /**
+     * wpdiscuz_add_email_notification_success: a confirmed subscription a logged-in member made for their own address,
+     * in this request, with the password passed. A subscription made for someone else's address, or confirmed later
+     * by e-mail, records nothing.
+     */
+    public function recordPasswordSubscription($subscriptionId, $postId, $email, $subscriptionType, $confirm) {
+        $post   = get_post((int)$postId);
+        $userId = get_current_user_id();
+        $user   = $userId ? get_userdata($userId) : false;
+        if (!$post || !self::isProtected($post) || (int)$confirm !== 1 || !$user || strcasecmp(trim((string)$user->user_email), trim((string)$email)) !== 0 || !self::passedPasswordNow($post, $userId)) {
+            return;
+        }
+        update_user_meta($userId, self::participantMetaKey($post->ID), self::passwordHash($post));
+    }
+
+    /** The account behind a user id: the id and its registration time, so an id given to a new account does not match. */
+    private static function accountKey($userId) {
+        $user = get_userdata((int)$userId);
+
+        return (int)$userId . "@" . ($user ? strtotime($user->user_registered . " UTC") : 0);
+    }
+
+    /** wp_delete_site: the participant records of a deleted site's posts (user meta is shared by the network). */
+    public function forgetSitePasswordParticipants($site) {
+        global $wpdb;
+        if (is_object($site) && !empty($site->blog_id)) {
+            $wpdb->query($wpdb->prepare("DELETE FROM `{$wpdb->usermeta}` WHERE `meta_key` LIKE %s", $wpdb->esc_like(self::PASSWORD_PARTICIPANT_META . (int)$site->blog_id . "_") . "%"));
+            if (function_exists("wp_cache_flush_group")) {
+                wp_cache_flush_group("user_meta");
+            }
+        }
+    }
+
+    /** deleted_user: the password records on a deleted member's comments go too (the comments stay), so an id later given to
+     *  another account never inherits them. */
+    public function forgetUserPasswordComments($userId) {
+        global $wpdb;
+        $wpdb->query($wpdb->prepare("DELETE `cm` FROM `{$wpdb->commentmeta}` AS `cm` INNER JOIN `{$wpdb->comments}` AS `c` ON `c`.`comment_ID` = `cm`.`comment_id` WHERE `c`.`user_id` = %d AND `cm`.`meta_key` = %s", (int)$userId, self::PASSWORD_COMMENT_META));
+        if (function_exists("wp_cache_flush_group")) {
+            wp_cache_flush_group("comment_meta");
+        }
+    }
+
+    /** deleted_post: a deleted post's participant records go with it. */
+    public function forgetPasswordParticipants($postId) {
+        delete_metadata("user", 0, self::participantMetaKey($postId), "", true);
+    }
+
+    /** The member is the one acting in this request and has passed the post's password (or may edit the post). */
+    private static function passedPasswordNow($post, $userId) {
+        return $userId > 0 && $userId === get_current_user_id() && (!post_password_required($post) || current_user_can("edit_post", $post->ID));
+    }
+
+    /** As WordPress decides: a password of "0" or "" means no password. */
+    private static function isProtected($post) {
+        return !empty($post->post_password);
+    }
+    private static function participantMetaKey($postId) {
+        return self::PASSWORD_PARTICIPANT_META . get_current_blog_id() . "_" . (int)$postId;
+    }
+
+    /** A keyed hash of the post's current password: a changed password makes earlier records invalid. */
+    private static function passwordHash($post) {
+        return wp_hash("wpdiscuz_pw|" . get_current_blog_id() . "|" . $post->ID . "|" . $post->post_password);
     }
 
     /**
@@ -276,33 +642,107 @@ class WpdiscuzHelper implements WpDiscuzConstants {
     }
 
     public function makeClickable($ret) {
-        $ret  = " " . $ret;
-        $hook = "?";
-        if (is_ssl() && $this->options->general["commentLinkFilter"] == 1) {
-            $hook = "";
+        $ret = (string)$ret;
+        if (stripos($ret, "http") === false) {
+            return trim($ret);
         }
-        $ret = preg_replace_callback("#(?<![\"\'])(?![^<>]*>)(https" . $hook . ":\/\/[^\s\"'<>]+(\.jpe?g|\.png|\.gif|\.bmp))#i", [
-            $this,
-            "replaceUrlToImg"
-        ], $ret);
-        // this one is not in an array because we need it to run last, for cleanup of accidental links within links
-        $ret = preg_replace("#(<a( [^>]+?>|>))<a [^>]+?>([^>]+?)</a></a>#i", "$1$3</a>", $ret);
-        $ret = trim($ret);
 
-        return $ret;
+        $scheme = "https?";
+        if (is_ssl() && $this->options->general["commentLinkFilter"] == 1) {
+            $scheme = "https";
+        }
+        $imageUrl = $scheme . "://[^\s\"<>]+(\.(?:jpe?g|png|gif|bmp))";
+        $bareImage = "~(?<![\"'])(" . $imageUrl . ")~i";
+        $linkedImage = "~\A(?<leading>\s*)(?<url>" . $imageUrl . "(?:[?#][^\s\"<>]*)?)(?<trailing>\s*)\z~i";
+
+        // Quoted attributes and comments are each kept inside their markup token.
+        // An incomplete or ambiguous tag consumes the rest of the fragment.
+        $markup = <<<'REGEX'
+~(
+    <!--(?:>|->|.*?(?:--!?>|\z))
+  | <[!?][^>]*+>?
+  | </?[a-z][a-z0-9:_-]*+
+    (?: [ \t\r\n\f]++ [^ \t\r\n\f"'<>/=]++
+        (?: [ \t\r\n\f]*+ = [ \t\r\n\f]*+ (?: "[^"]*+" | '[^']*+' | [^ \t\r\n\f"'`=<>]++ ) )?
+    )*+
+    [ \t\r\n\f]*+ /? >
+  | <(?:[a-z]|/).*\z
+)~isx
+REGEX;
+        $parts = preg_split($markup, $ret, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($parts === false) {
+            return trim($ret);
+        }
+
+        $linkDepth = 0;
+        $rawTextTag = "";
+        for ($i = 0, $count = count($parts); $i < $count; $i++) {
+            $part = $parts[$i];
+            if ($i % 2 === 0) {
+                if (!$linkDepth && $rawTextTag === "" && $part !== "") {
+                    $parts[$i] = preg_replace_callback($bareImage, [$this, "replaceUrlToImg"], $part) ?? $part;
+                }
+                continue;
+            }
+            if (!preg_match('~^<(/?)([a-z][a-z0-9:_-]*)(?=[ \t\r\n\f/>])~i', $part, $tag)) {
+                continue;
+            }
+            $name = strtolower($tag[2]);
+            $isClosingTag = $tag[1] === "/";
+            if ($rawTextTag !== "") {
+                if ($isClosingTag && $name === $rawTextTag) {
+                    $rawTextTag = "";
+                }
+                continue;
+            }
+            if (!$isClosingTag && in_array($name, ["script", "plaintext", "svg", "math"], true)) {
+                break;
+            }
+            if (!$isClosingTag && in_array($name, ["iframe", "noembed", "noframes", "noscript", "style", "textarea", "title", "xmp"], true)) {
+                $rawTextTag = $name;
+                continue;
+            }
+            if ($name !== "a") {
+                continue;
+            }
+            if ($isClosingTag) {
+                $linkDepth = max(0, $linkDepth - 1);
+                continue;
+            }
+            if ($linkDepth || !isset($parts[$i + 2]) || !preg_match('~\A</a[ \t\r\n\f]*>\z~i', $parts[$i + 2])
+                    || !preg_match($linkedImage, $parts[$i + 1], $label)) {
+                $linkDepth++;
+                continue;
+            }
+
+            $parts[$i] = $this->renderImageLink($label["url"], $part . $label["leading"], $label["trailing"] . $parts[$i + 2]);
+            $parts[$i + 1] = "";
+            $parts[$i + 2] = "";
+            $i += 2;
+        }
+
+        return trim(implode("", $parts));
     }
 
     public function replaceUrlToImg($matches) {
-        $url = $matches[1];
-        if (is_ssl() && $this->options->general["commentLinkFilter"] == 2 && strpos($matches[1], "https://") === false) {
+        return $this->renderImageLink($matches[1]);
+    }
+
+    private function renderImageLink($url, $before = "", $after = "</a>") {
+        if (is_ssl() && $this->options->general["commentLinkFilter"] == 2 && strpos($url, "https://") === false) {
             $url = str_replace("http://", "https://", $url);
         }
-        $rel = "noreferrer ugc";
-        if (strpos($url, get_site_url()) !== 0) {
-            $rel .= " nofollow";
+        // Keep numeric URL fragments distinct from comment references in later text filters.
+        $escapedUrl = preg_replace("/(?<!&)#(?=[0-9])/", "&#x23;", esc_url($url));
+        if ($before === "") {
+            $rel = "noreferrer ugc";
+            if (strpos($url, get_site_url()) !== 0) {
+                $rel .= " nofollow";
+            }
+            $before = "<a rel='" . esc_attr($rel) . "' target='_blank' href='" . $escapedUrl . "'>";
         }
 
-        return apply_filters("wpdiscuz_source_to_image_conversion", "<a rel='" . esc_attr($rel) . "' target='_blank' href='" . esc_url($url) . "'><img alt='comment image' src='" . esc_url($url) . "' /></a>", $url);
+        return apply_filters("wpdiscuz_source_to_image_conversion", $before . "<img alt='comment image' src='" . $escapedUrl . "' />" . $after, $url);
     }
 
     /**
@@ -502,7 +942,8 @@ class WpdiscuzHelper implements WpDiscuzConstants {
         $title      = esc_html($this->options->getPhrase("wc_spoiler"));
         $matches[3] = str_replace(["&#8221;", "&#8220;", "&#8243;", "&#8242;"], "\"", $matches[3]);
         if (preg_match("@title[^\S]*=[^\S]*\"*([^\"]+)\"@is", $matches[3], $titleMatch)) {
-            $title = trim($titleMatch[1]) ? trim($titleMatch[1]) : esc_html($this->options->getPhrase("wc_spoiler"));
+            // the title comes from the comment text: printed as text without tags (existing entities are kept, not encoded twice)
+            $title = trim(wp_strip_all_tags($titleMatch[1])) ? esc_html(trim(wp_strip_all_tags($titleMatch[1]))) : esc_html($this->options->getPhrase("wc_spoiler"));
         }
 
         $html .= "<div class='wpdiscuz-spoiler wpdiscuz-spoiler-closed'><i class='fas fa-plus' aria-hidden='true'></i>" . $title . "</div>";
@@ -625,7 +1066,242 @@ class WpdiscuzHelper implements WpDiscuzConstants {
             $storedCookieEmail = isset($_COOKIE["comment_author_email_" . COOKIEHASH]) ? sanitize_email($_COOKIE["comment_author_email_" . COOKIEHASH]) : "";
         }
 
-        return ($storedCookieEmail === $comment->comment_author_email && self::getRealIPAddr() === $comment->comment_author_IP);
+        if ($storedCookieEmail !== $comment->comment_author_email || self::getRealIPAddr() !== $comment->comment_author_IP) {
+            return false;
+        }
+
+        // the email cookie can be set by anyone and the address is shared by everyone behind
+        // one network; the secret the commenter's browser received when the comment was posted is not
+        return $this->guestOwnsComment($comment);
+    }
+
+    /**
+     * Gives a guest comment a secret its author can prove later: the secret lives in an
+     * HttpOnly cookie in the commenter's browser and only its hash is stored with the comment.
+     */
+    public function rememberGuestComment($commentId, $commentApproved, $commentdata) {
+        if (!empty($commentdata["user_id"]) || headers_sent()) {
+            return;
+        }
+        $type = isset($commentdata["comment_type"]) ? (string)$commentdata["comment_type"] : "";
+        if (in_array($type, ["pingback", "trackback"], true)) {
+            return;
+        }
+        // false when the commenter declined cookies through the Cookies Consent field
+        if (!apply_filters("wpdiscuz_remember_guest_comment", true, $commentId, $commentdata)) {
+            return;
+        }
+        $cookieName = $this->guestEditCookieName();
+        $email      = isset($commentdata["comment_author_email"]) ? (string)$commentdata["comment_author_email"] : "";
+        // a secret already in the browser is kept only when it already proves a comment with
+        // this address, so a value planted by someone else never becomes the commenter's secret
+        $secret     = $this->guestEditSecret();
+        if ($secret !== "" && !$this->secretProvesEmail($secret, $email)) {
+            $secret = "";
+        }
+        if ($secret === "") {
+            $secret   = bin2hex(random_bytes(32));
+            $lifetime = (int)apply_filters("wpdiscuz_guest_edit_cookie_lifetime", 30 * DAY_IN_SECONDS);
+            setcookie($cookieName, $secret, [
+                "expires"  => time() + $lifetime,
+                "path"     => "/",
+                "domain"   => COOKIE_DOMAIN ? COOKIE_DOMAIN : "",
+                "secure"   => is_ssl(),
+                "httponly" => true,
+                "samesite" => "Lax",
+            ]);
+            // the new comment is rendered in this same request, before the browser returns the cookie
+            $_COOKIE[$cookieName] = $secret;
+        }
+        update_comment_meta($commentId, WpdiscuzCore::META_KEY_GUEST_EDIT_TOKEN, $this->guestEditTokenHash($secret));
+    }
+
+    public function guestEditCookieName() {
+        return "wpdiscuz_guest_edit_" . COOKIEHASH;
+    }
+
+    /**
+     * The guest edit secret sent by the browser, or "" when there is none or it is malformed.
+     */
+    private function guestEditSecret() {
+        $cookieName = $this->guestEditCookieName();
+        if (!isset($_COOKIE[$cookieName]) || !is_string($_COOKIE[$cookieName]) || !preg_match('/^[a-f0-9]{64}$/', $_COOKIE[$cookieName])) {
+            return "";
+        }
+
+        return $_COOKIE[$cookieName];
+    }
+
+    /**
+     * Whether some comment with this email address carries the hash of this secret.
+     */
+    private function secretProvesEmail($secret, $email) {
+        if ($secret === "" || $email === "") {
+            return false;
+        }
+        global $wpdb;
+
+        return (bool)$wpdb->get_var($wpdb->prepare(
+            "SELECT `c`.`comment_ID` FROM `{$wpdb->comments}` AS `c` INNER JOIN `{$wpdb->commentmeta}` AS `m` ON `m`.`comment_id` = `c`.`comment_ID` AND `m`.`meta_key` = %s WHERE `c`.`comment_author_email` = %s AND `m`.`meta_value` = %s LIMIT 1",
+            WpdiscuzCore::META_KEY_GUEST_EDIT_TOKEN,
+            $email,
+            $this->guestEditTokenHash($secret)
+        ));
+    }
+
+    private function guestEditTokenHash($secret) {
+        return hash_hmac("sha256", $secret, wp_salt("auth"));
+    }
+
+    /** The mailbox verified in this browser. */
+    public function getVerifiedGuestEmail() {
+        return $this->getMailboxVerifiedGuestEmail();
+    }
+
+    public function getMailboxVerifiedGuestEmail() {
+        if (is_user_logged_in()) {
+            return "";
+        }
+        if ($this->verifiedGuestEmail !== null) {
+            return $this->verifiedGuestEmail;
+        }
+        $key   = $this->guestMailboxSessionKey();
+        $email = $key ? get_transient($key) : false;
+        $this->verifiedGuestEmail = is_string($email) && is_email($email) ? $email : "";
+
+        return $this->verifiedGuestEmail;
+    }
+
+    /**
+     * The email address this guest browser has proven: the mailbox verified through an emailed link, otherwise the
+     * address in the comment_author_email cookie when the guest edit secret (the HttpOnly cookie wpDiscuz sets when a
+     * guest comments) proves a comment with it. "" for logged-in users and for guests who proved nothing. The address
+     * cookie alone can be set to anyone's address; the secret cannot. The check looks only at the comments of that one
+     * address (indexed), so a made-up cookie costs one small lookup.
+     */
+    public function getProvenGuestEmail() {
+        if (is_user_logged_in()) {
+            return "";
+        }
+        if ($this->provenGuestEmail !== null) {
+            return $this->provenGuestEmail;
+        }
+        $email = $this->getMailboxVerifiedGuestEmail();
+        if ($email === "") {
+            $cookie    = "comment_author_email_" . COOKIEHASH;
+            $candidate = isset($_COOKIE[$cookie]) && is_string($_COOKIE[$cookie]) ? sanitize_email(wp_unslash($_COOKIE[$cookie])) : "";
+            $secret    = $candidate !== "" ? $this->guestEditSecret() : "";
+            if ($secret !== "") {
+                // an approved guest comment with this address carries the secret: a held or spam comment written
+                // with someone else's address proves nothing
+                global $wpdb;
+                $proven = $wpdb->get_var($wpdb->prepare(
+                    "SELECT `c`.`comment_ID` FROM `{$wpdb->comments}` AS `c` INNER JOIN `{$wpdb->commentmeta}` AS `m` ON `m`.`comment_id` = `c`.`comment_ID` AND `m`.`meta_key` = %s WHERE `c`.`comment_author_email` = %s AND `c`.`comment_approved` = '1' AND `c`.`user_id` = 0 AND `m`.`meta_value` = %s LIMIT 1",
+                    WpdiscuzCore::META_KEY_GUEST_EDIT_TOKEN,
+                    $candidate,
+                    $this->guestEditTokenHash($secret)
+                ));
+                if ($proven) {
+                    $email = $candidate;
+                }
+            }
+        }
+        $this->provenGuestEmail = $email;
+
+        return $this->provenGuestEmail;
+    }
+
+    private function guestMailboxCookieName() {
+        return "wpdiscuz_guest_mailbox_" . COOKIEHASH;
+    }
+
+    private function guestMailboxSessionKey() {
+        $secret = $_COOKIE[$this->guestMailboxCookieName()] ?? "";
+        if (!is_string($secret) || !preg_match('/\A[a-f0-9]{64}\z/', $secret)) {
+            return "";
+        }
+        return $this->mailboxSessionKey($secret);
+    }
+
+    private function mailboxSessionKey($secret) {
+        return "wpdiscuz_mailbox_session_" . hash_hmac("sha256", $secret, wp_salt("auth"));
+    }
+
+    public function startGuestMailboxSession($email) {
+        if (headers_sent() || is_user_logged_in() || !is_email($email)) {
+            return false;
+        }
+        $secret   = bin2hex(random_bytes(32));
+        $key      = $this->mailboxSessionKey($secret);
+        $lifetime = DAY_IN_SECONDS;
+        if (!set_transient($key, $email, $lifetime)) {
+            return false;
+        }
+        $cookieName = $this->guestMailboxCookieName();
+        if (!setcookie($cookieName, $secret, [
+            "expires"  => time() + $lifetime,
+            "path"     => "/",
+            "domain"   => COOKIE_DOMAIN ? COOKIE_DOMAIN : "",
+            "secure"   => is_ssl(),
+            "httponly" => true,
+            "samesite" => "Lax",
+        ])) {
+            delete_transient($key);
+            return false;
+        }
+        $oldKey = $this->guestMailboxSessionKey();
+        if ($oldKey) {
+            delete_transient($oldKey);
+        }
+        $_COOKIE[$cookieName]      = $secret;
+        $this->verifiedGuestEmail = $email;
+
+        return true;
+    }
+
+    public function forgetGuestData() {
+        $key = $this->guestMailboxSessionKey();
+        if ($key) {
+            delete_transient($key);
+        }
+        $this->verifiedGuestEmail = "";
+        $cookies = [
+            $this->guestMailboxCookieName()      => ["/"],
+            $this->guestEditCookieName()         => ["/"],
+            "comment_author_" . COOKIEHASH       => ["/", COOKIEPATH],
+            "comment_author_email_" . COOKIEHASH => ["/", COOKIEPATH],
+            "comment_author_url_" . COOKIEHASH   => ["/", COOKIEPATH],
+        ];
+        $expired = time() - YEAR_IN_SECONDS;
+        foreach ($cookies as $cookieName => $paths) {
+            if (!headers_sent()) {
+                foreach (array_unique($paths) as $path) {
+                    setcookie($cookieName, "", $expired, $path, COOKIE_DOMAIN, is_ssl());
+                }
+            }
+            unset($_COOKIE[$cookieName]);
+        }
+    }
+
+    private function getActivityCommentScope($userId) {
+        if ($userId) {
+            return ["user_id" => $userId];
+        }
+        $secret = $this->guestEditSecret();
+        return $secret === "" ? [] : [
+            "meta_key"   => WpdiscuzCore::META_KEY_GUEST_EDIT_TOKEN,
+            "meta_value" => $this->guestEditTokenHash($secret),
+        ];
+    }
+
+    private function guestOwnsComment($comment) {
+        $secret = $this->guestEditSecret();
+        if ($secret === "") {
+            return false;
+        }
+        $stored = (string)get_comment_meta($comment->comment_ID, WpdiscuzCore::META_KEY_GUEST_EDIT_TOKEN, true);
+
+        return $stored !== "" && hash_equals($stored, $this->guestEditTokenHash($secret));
     }
 
     public function addCommentTypes($args) {
@@ -717,46 +1393,50 @@ class WpdiscuzHelper implements WpDiscuzConstants {
 
     public function wpdGetInfo() {
         $this->validateNonce();
-        $response    = "";
-        $currentUser = self::getCurrentUser();
-        if ($currentUser && $currentUser->ID) {
-            $currentUserId    = $currentUser->ID;
-            $currentUserEmail = $currentUser->user_email;
-        } else {
-            $currentUserId    = 0;
-            $currentUserEmail = isset($_COOKIE["comment_author_email_" . COOKIEHASH]) ? sanitize_email(wp_unslash($_COOKIE["comment_author_email_" . COOKIEHASH])) : "";
-        }
+        nocache_headers();
+        $currentUser       = self::getCurrentUser();
+        $currentUserId     = (int)$currentUser->ID;
+        $currentUserEmail  = $currentUserId ? $currentUser->user_email : $this->getVerifiedGuestEmail();
+        $showActivity      = $this->options->login["showActivityTab"] && $this->getActivityCommentScope($currentUserId);
+        $showSubscriptions = $this->options->login["showSubscriptionsTab"] && ($currentUserId || $currentUserEmail);
+        $showFollows       = $currentUserId && $this->options->login["showFollowsTab"];
 
-        if (is_user_logged_in()) {
-            $response .= "<div class='wpd-wrapper'>";
+        $response = $currentUserId ? "<div class='wpd-wrapper'>" : "<div class='wpd-wrapper wpd-guest-settings'>";
+        if ($currentUserId || $showActivity || $showSubscriptions) {
             $response .= "<ul class='wpd-list'>";
-            if ($this->options->login["showActivityTab"]) {
+            if ($showActivity) {
                 $response .= $this->getActivityTitleHtml();
             }
-            if ($this->options->login["showSubscriptionsTab"]) {
+            if ($showSubscriptions) {
                 $response .= $this->getSubscriptionsTitleHtml();
             }
-            if ($this->options->login["showFollowsTab"]) {
+            if ($showFollows) {
                 $response .= $this->getFollowsTitleHtml();
             }
             $isFirstTab = true;
-            $response   .= apply_filters("wpdiscuz_content_modal_title", "", $currentUser);
+            if ($currentUserId) {
+                $response .= apply_filters("wpdiscuz_content_modal_title", "", $currentUser);
+            }
             $response   .= "</ul>";
             $response   .= "<div class='wpd-content'>";
-            if ($this->options->login["showActivityTab"]) {
-                $response   .= $this->getActivityContentHtml($currentUserId, $currentUserEmail, $isFirstTab);
+            if ($showActivity) {
+                $response   .= $this->getActivityContentHtml($currentUserId, $isFirstTab);
                 $isFirstTab = false;
             }
-            if ($this->options->login["showSubscriptionsTab"]) {
+            if ($showSubscriptions) {
                 $response   .= $this->getSubscriptionsContentHtml($currentUserId, $currentUserEmail, $isFirstTab);
                 $isFirstTab = false;
             }
-            if ($this->options->login["showFollowsTab"]) {
+            if ($showFollows) {
                 $response   .= $this->getFollowsContentHtml($currentUserId, $currentUserEmail, $isFirstTab);
                 $isFirstTab = false;
             }
-            $response .= apply_filters("wpdiscuz_content_modal_content", "", $currentUser, $isFirstTab);
+            if ($currentUserId) {
+                $response .= apply_filters("wpdiscuz_content_modal_content", "", $currentUser, $isFirstTab);
+            }
             $response .= "</div>";
+        }
+        if ($currentUserId) {
             $response .= "<div class='wpd-user-email-delete-links-wrap'>";
             $response .= "<a href='#' class='wpd-user-email-delete-links wpd-not-clicked'>";
             $response .= esc_html($this->options->getPhrase("wc_user_settings_email_me_delete_links"));
@@ -764,22 +1444,22 @@ class WpdiscuzHelper implements WpDiscuzConstants {
             $response .= "</a>";
             $response .= "<div class='wpd-bulk-desc'>" . esc_html($this->options->getPhrase("wc_user_settings_email_me_delete_links_desc")) . "</div>";
             $response .= "</div>";
-            $response .= "</div>";
-        } else if ($currentUserEmail) {
-            $commentBtn     = $this->getDeleteAllCommentsButton($currentUserEmail);
-            $subscribeBtn   = $this->getDeleteAllSubscriptionsButton($currentUserEmail);
-            $cookieBtnClass = !$commentBtn && !$subscribeBtn ? "wpd-show" : "wpd-hide";
-            $response       .= "<div class='wpd-wrapper wpd-guest-settings'>";
-            $response       .= $commentBtn;
-            $response       .= $subscribeBtn;
-            $response       .= $this->deleteCookiesButton($currentUserEmail, $cookieBtnClass);
-            $response       .= "</div>";
         } else {
-            $response .= "<div class='wpd-wrapper'>";
-            $response .= esc_html($this->options->getPhrase("wc_user_settings_no_data"));
-            $response .= "</div>";
+            if ($currentUserEmail) {
+                $response .= $this->getDeleteAllCommentsButton($currentUserEmail);
+                $response .= $this->getDeleteAllSubscriptionsButton($currentUserEmail);
+            }
+            $postId       = self::sanitize(INPUT_POST, "postId", FILTER_SANITIZE_NUMBER_INT, 0);
+            $prefillEmail = $_COOKIE["comment_author_email_" . COOKIEHASH] ?? "";
+            $prefillEmail = is_string($prefillEmail) ? sanitize_email(wp_unslash($prefillEmail)) : "";
+            $hasGuestData = $currentUserEmail || $this->guestEditSecret() !== ""
+                || isset($_COOKIE["comment_author_" . COOKIEHASH]) || isset($_COOKIE["comment_author_email_" . COOKIEHASH])
+                || isset($_COOKIE["comment_author_url_" . COOKIEHASH]);
+            ob_start();
+            include WPDISCUZ_DIR_PATH . "/utils/layouts/guest-settings.php";
+            $response .= ob_get_clean();
         }
-        wp_die($response);
+        wp_die($response . "</div>");
     }
 
     private function getDeleteAllCommentsButton($email) {
@@ -818,21 +1498,6 @@ class WpdiscuzHelper implements WpDiscuzConstants {
         return $html;
     }
 
-    private function deleteCookiesButton($email, $cookieBtnClass) {
-        $html = "";
-        if (!is_email($email)) {
-            return $html;
-        }
-        $html .= "<div class='wpd-user-settings-button-wrap " . $cookieBtnClass . "'>";
-        $html .= "<div class='wpd-user-settings-button wpd-delete-all-cookies wpd-not-clicked' data-wpd-delete-action='deleteCookies'>";
-        $html .= esc_html($this->options->getPhrase("wc_user_settings_clear_cookie"));
-        $html .= "<span class='wpd-loading wpd-hide'><i class='fas fa-spinner fa-pulse'></i></span>";
-        $html .= "</div>";
-        $html .= "</div>";
-
-        return $html;
-    }
-
     private function getActivityTitleHtml() {
         ob_start();
         include_once WPDISCUZ_DIR_PATH . "/utils/layouts/activity/title.php";
@@ -840,7 +1505,7 @@ class WpdiscuzHelper implements WpDiscuzConstants {
         return ob_get_clean();
     }
 
-    private function getActivityContentHtml($currentUserId, $currentUserEmail, $isFirstTab) {
+    private function getActivityContentHtml($currentUserId, $isFirstTab) {
         $html = "<div id='wpd-content-item-1' class='wpd-content-item'>";
         if ($isFirstTab) {
             include_once WPDISCUZ_DIR_PATH . "/utils/layouts/activity/content.php";
@@ -854,6 +1519,7 @@ class WpdiscuzHelper implements WpDiscuzConstants {
 
     public function getActivityPage() {
         $this->validateNonce();
+        nocache_headers();
         ob_start();
         include_once WPDISCUZ_DIR_PATH . "/utils/layouts/activity/activity-page.php";
         $html = ob_get_clean();
@@ -882,6 +1548,7 @@ class WpdiscuzHelper implements WpDiscuzConstants {
 
     public function getSubscriptionsPage() {
         $this->validateNonce();
+        nocache_headers();
         ob_start();
         include_once WPDISCUZ_DIR_PATH . "/utils/layouts/subscriptions/subscriptions-page.php";
         $html = ob_get_clean();
@@ -998,12 +1665,44 @@ class WpdiscuzHelper implements WpDiscuzConstants {
     }
 
     public function commentDataArr($data, $comment, $commentarr) {
+        $this->previousCommentBodyHashes[(int)$comment["comment_ID"]] = hash("sha256", wp_unslash($comment["comment_content"]));
         if (!empty($data["wpdiscuz_comment_update"])) {
             $data["comment_date"]     = $comment["comment_date"];
             $data["comment_date_gmt"] = $comment["comment_date_gmt"];
         }
 
         return $data;
+    }
+
+    public function recordInsertedCommentWriter($commentId, $comment) {
+        if ((int)$comment->user_id && str_contains($comment->comment_content, "[")) {
+            $this->recordCommentWriter($commentId, (int)$comment->user_id, hash("sha256", $comment->comment_content));
+        }
+    }
+
+    public function recordEditedCommentWriter($commentId, $data = null) {
+        if (!is_array($data) || !isset($data["comment_content"]) || !is_string($data["comment_content"])) {
+            return;
+        }
+        $previousHash = $this->previousCommentBodyHashes[$commentId] ?? "";
+        unset($this->previousCommentBodyHashes[$commentId]);
+        $bodyHash = hash("sha256", $data["comment_content"]);
+        if ($bodyHash !== $previousHash) {
+            $this->recordCommentWriter($commentId, (int)$data["user_id"], $bodyHash);
+        }
+    }
+
+    private function recordCommentWriter($commentId, $authorId, $bodyHash) {
+        $writerId = get_current_user_id();
+        if ($authorId && $writerId && user_can($authorId, "unfiltered_html") && current_user_can("unfiltered_html")) {
+            update_comment_meta($commentId, self::META_KEY_SHORTCODE_PROVENANCE, [
+                "author" => $authorId,
+                "writer" => $writerId,
+                "body"   => $bodyHash,
+            ]);
+        } else {
+            delete_comment_meta($commentId, self::META_KEY_SHORTCODE_PROVENANCE);
+        }
     }
 
     public function getTwitterShareContent($comment_content, $commentLink) {
@@ -1250,45 +1949,120 @@ class WpdiscuzHelper implements WpDiscuzConstants {
 
     public function userMentioning($content, $comment, $args = []) {
         if (apply_filters("wpdiscuz_enable_user_mentioning", true) && !empty($args["is_wpdiscuz_comment"]) && ($users = $this->getMentionedUsers($content))) {
-            foreach ($users as $k => $user) {
-                if ($this->options->login["enableProfileURLs"]) {
-                    $user_link = "";
-                    if (class_exists("UM_API")) {
-                        $user_link = um_user_profile_url($user["u_id"]);
-                    } else if (class_exists("BuddyPress")) {
-                        $user_link = self::getBPUserUrl($user["u_id"]);
-                    } else {
-                        $user_link = get_author_posts_url($user["u_id"]);
-                    }
-
-                    if ($user_link) {
-                        $replacement = "<a href='" . $user_link . "' rel='author'>@" . $user["name"] . "</a>";
-                    } else {
-                        $replacement = "<span>@" . $user["name"] . "</span>";
-                    }
-                } else {
-                    $replacement = "<span>@" . $user["name"] . "</span>";
-                }
-
-                $replacement .= "$2";
-                $content     = preg_replace("/(" . $user["replace"] . ")([\s\n\r\t\@\,\.\!\?\#\$\%\-\:\;\'\"\`\~\)\(\}\{\|\\\[\]]?)/", $replacement, $content);
+            // One combined pattern, longest nickname first, so every mention is matched exactly once
+            // and never inside the markup inserted for another mention. The lookahead makes a mention
+            // end where getMentionedUsers() ends it, so @ann does not match the start of @annabel.
+            // A nicename is a sanitize_title() slug, so a tag or an entity right after the mention
+            // (@ann<br>, &#8220;@ann&#8221;) ends it instead of becoming part of it.
+            $replacements = [];
+            foreach ($users as $user) {
+                $replacements[$user["replace"]] = $this->getMentionHtml($user);
             }
+            $tokens = array_keys($replacements);
+            usort($tokens, static function ($a, $b) {
+                return strlen($b) - strlen($a);
+            });
+            $pattern = "/(" . implode("|", array_map(static function ($token) {
+                    return preg_quote($token, "/");
+                }, $tokens)) . ")(?![^\s\,\@\.\!\?\#\$\%\&\<\>\:\;\'\"\`\~\)\(\}\{\|\\\[\]])/";
+
+            // The comment HTML is already sanitized here. Split it into tags and text and expand mentions
+            // in the text parts only, so a mention written inside an attribute value (href, title, cite)
+            // is never replaced with markup there. Text inside a link is skipped too, because a link
+            // can't contain another link.
+            $parts      = wp_html_split($content);
+            $insideLink = 0;
+            foreach ($parts as $i => $part) {
+                if ($i % 2 === 1) {
+                    if (preg_match("/^<a[\s>]/i", $part)) {
+                        $insideLink++;
+                    } else if ($insideLink && preg_match("/^<\/a[\s>]/i", $part)) {
+                        $insideLink--;
+                    }
+                    continue;
+                }
+                if ($insideLink || $part === "" || strpos($part, "@") === false) {
+                    continue;
+                }
+                $parts[$i] = preg_replace_callback($pattern, static function ($matches) use ($replacements) {
+                    return $replacements[$matches[1]];
+                }, $part);
+            }
+            $content = implode("", $parts);
         }
 
         return $content;
     }
 
-    public function doShortcode($content, $comment, $args = []) {
-        if (!empty($args["is_wpdiscuz_comment"])) {
-            return do_shortcode($content);
+    private function getMentionHtml($user) {
+        $name = esc_html($user["name"]);
+        if ($this->options->login["enableProfileURLs"]) {
+            if (class_exists("UM_API")) {
+                $user_link = um_user_profile_url($user["u_id"]);
+            } else if (class_exists("BuddyPress")) {
+                $user_link = self::getBPUserUrl($user["u_id"]);
+            } else {
+                $user_link = get_author_posts_url($user["u_id"]);
+            }
+
+            if ($user_link) {
+                return "<a href='" . esc_url($user_link) . "' rel='author'>@" . $name . "</a>";
+            }
         }
 
-        return $content;
+        return "<span>@" . $name . "</span>";
+    }
+
+    /**
+     * Expand all shortcodes only for a saved body attributable to an author and writer
+     * who can both post unfiltered HTML. Otherwise expand only the allowed shortcodes.
+     */
+    public function doShortcode($content, $comment, $args = []) {
+        if (empty($args["is_wpdiscuz_comment"]) || !str_contains($content, "[")) {
+            return $content;
+        }
+        if ($this->canExpandAllCommentShortcodes($comment, $args)) {
+            return do_shortcode($content);
+        }
+        $allowed = array_filter(array_map("strval", array_filter((array)apply_filters("wpdiscuz_comment_shortcodes", [], $comment), "is_scalar")));
+        if (!$allowed) {
+            return $content;
+        }
+        global $shortcode_tags;
+        $registered     = $shortcode_tags;
+        $shortcode_tags = array_intersect_key($registered, array_fill_keys($allowed, true));
+        try {
+            // Filter the assembled HTML, including output returned by pre_do_shortcode_tag.
+            $expanded = do_shortcode($content);
+            return $expanded === $content ? $content : $this->ksesShortcodeOutput($expanded);
+        } finally {
+            $shortcode_tags = $registered;
+        }
+    }
+
+    private function canExpandAllCommentShortcodes($comment, $args) {
+        if (!$comment instanceof WP_Comment || !(int)$comment->user_id) {
+            return false;
+        }
+        $provenance = get_comment_meta($comment->comment_ID, self::META_KEY_SHORTCODE_PROVENANCE, true);
+        $bodyHash   = $args["wpdiscuz_shortcode_body_hash"] ?? hash("sha256", $comment->comment_content);
+
+        return is_array($provenance) && !empty($provenance["writer"]) && isset($provenance["author"], $provenance["body"])
+            && is_string($provenance["body"]) && is_string($bodyHash)
+            && (int)$provenance["author"] === (int)$comment->user_id
+            && hash_equals($provenance["body"], $bodyHash)
+            && user_can((int)$provenance["author"], "unfiltered_html")
+            && user_can((int)$provenance["writer"], "unfiltered_html");
+    }
+
+    public function ksesShortcodeOutput($output) {
+        return wp_kses_post($output);
     }
 
     public function getMentionedUsers($content) {
         $users = [];
-        if (preg_match_all("/(@[^\s\,\@\.\!\?\#\$\%\:\;\'\"\`\~\)\(\}\{\|\\\[\]]*)/is", $content, $nicenames)) {
+        // Keep this character class identical to the lookahead in userMentioning(), so both agree on where a mention ends.
+        if (preg_match_all("/(@[^\s\,\@\.\!\?\#\$\%\&\<\>\:\;\'\"\`\~\)\(\}\{\|\\\[\]]*)/is", $content, $nicenames)) {
             $nicenames = array_unique(array_map("strip_tags", $nicenames[0]));
             foreach ($nicenames as $k => $nicename) {
                 $user = $this->dbManager->getUserByNicename(ltrim($nicename, "@"));

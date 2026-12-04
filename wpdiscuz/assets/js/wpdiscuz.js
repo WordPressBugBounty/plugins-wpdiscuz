@@ -252,6 +252,9 @@ jQuery(document).ready(function ($) {
 
     $('body').on('click', '.wpd-reply-button', function () {
         var uniqueID = getUniqueID($(this), 0);
+        if (!uniqueID) {
+            return;
+        }
         if ($(this).hasClass('wpdiscuz-clonned')) {
             if (wpdiscuzLoadRichEditor) {
                 setTimeout(function () {
@@ -1350,6 +1353,9 @@ jQuery(document).ready(function ($) {
 
     function cloneSecondaryForm(field) {
         var uniqueId = getUniqueID(field, 0);
+        if (!uniqueId) {
+            return;
+        }
         $('#wpdiscuz_form_anchor-' + uniqueId).before(replaceUniqueId(uniqueId));
         var secondaryFormWrapper = $('#wpd-secondary-form-wrapper-' + uniqueId);
         if (!isUserLoggedIn) {
@@ -1847,7 +1853,11 @@ jQuery(document).ready(function ($) {
         } else {
             fieldID = field.parents('.wpd-comment').attr('id');
         }
-        return fieldID.substring(fieldID.lastIndexOf('-') + 1);
+        fieldID = fieldID ? fieldID.substring(fieldID.lastIndexOf('-') + 1) : '';
+        // A unique id is always "<comment id>_<parent id>". Anything else comes from markup
+        // that is not wpDiscuz's own, such as a stored comment with a crafted id, and must
+        // never reach the selectors and the reply form template that are built from it.
+        return /^\d+_\d+$/.test(fieldID) ? fieldID : '';
     }
 
     function getCommentID(uniqueID) {

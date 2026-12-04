@@ -57,6 +57,7 @@ class WpdiscuzWalker extends Walker_Comment implements WpDiscuzConstants {
         }
 
         if ($this->options->content["enableImageConversion"]) {
+            $args["wpdiscuz_shortcode_body_hash"] = hash("sha256", $comment->comment_content);
             $comment->comment_content = $this->helper->makeClickable($comment->comment_content);
         }
 
@@ -148,20 +149,24 @@ class WpdiscuzWalker extends Walker_Comment implements WpDiscuzConstants {
                 $this->extra[$comment->comment_ID]["commentParent"] = $parentComment = get_comment($comment->comment_parent);
             }
 
-            $parentCommentLink     = "#comment-" . $parentComment->comment_ID;
-            $userKey               = $parentComment->user_id . "_" . $parentComment->comment_author_email . "_" . $parentComment->comment_author;
-            $parentCommentUserName = isset($this->users[$userKey]) ? $this->users[$userKey]["authorName"] : $parentComment->comment_author;
-            $search[]              = "{REPLY_TO_WRAPPER_CLASSES}";
-            $search[]              = "{REPLY_TO_ICON}";
-            $search[]              = "{REPLY_TO_TEXT}";
-            $search[]              = "{REPLY_TO_HREF}";
-            $search[]              = "{REPLY_TO_USER_NAME}";
-            $replace[]             = "wpd-reply-to";
-            $replace[]             = "<i class='far fa-comments'></i>";
-            $replace[]             = esc_html($this->options->getPhrase("wc_reply_to", ["comment" => $comment])) . "&nbsp;";
-            $replace[]             = esc_url_raw($parentCommentLink);
-            $replace[]             = esc_html(apply_filters("wpdiscuz_comment_author", $parentCommentUserName, $parentComment));
-            $showReplyTo           = true;
+            // the parent may be hidden by a plugin or render outside its thread (search results); a block editor note
+            // or a comment of another post is never named (replies through the core form only need an approved parent)
+            if ($parentComment && (int) $parentComment->comment_post_ID === (int) $comment->comment_post_ID && WpdiscuzHelper::isCommentTypeShown($parentComment)) {
+                $parentCommentLink     = "#comment-" . $parentComment->comment_ID;
+                $userKey               = $parentComment->user_id . "_" . $parentComment->comment_author_email . "_" . $parentComment->comment_author;
+                $parentCommentUserName = isset($this->users[$userKey]) ? $this->users[$userKey]["authorName"] : $parentComment->comment_author;
+                $search[]              = "{REPLY_TO_WRAPPER_CLASSES}";
+                $search[]              = "{REPLY_TO_ICON}";
+                $search[]              = "{REPLY_TO_TEXT}";
+                $search[]              = "{REPLY_TO_HREF}";
+                $search[]              = "{REPLY_TO_USER_NAME}";
+                $replace[]             = "wpd-reply-to";
+                $replace[]             = "<i class='far fa-comments'></i>";
+                $replace[]             = esc_html($this->options->getPhrase("wc_reply_to", ["comment" => $comment])) . "&nbsp;";
+                $replace[]             = esc_url_raw($parentCommentLink);
+                $replace[]             = esc_html(apply_filters("wpdiscuz_comment_author", $parentCommentUserName, $parentComment));
+                $showReplyTo           = true;
+            }
         }
 
         $comment->comment_content = apply_filters("comment_text", $comment->comment_content, $comment, $args);

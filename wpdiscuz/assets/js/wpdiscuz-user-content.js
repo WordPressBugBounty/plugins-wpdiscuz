@@ -36,8 +36,11 @@ jQuery(document).ready(function ($) {
                         $('#wpdUserContentInfo ul.wpd-list .wpd-list-item:first-child').addClass('wpd-active');
                         $('#wpdUserContentInfo div.wpd-content .wpd-content-item:first-child').addClass('wpd-active');
 
-                        if (!($('#wpdUserContentInfo').is(':visible'))) {
-                            $('#wpdUserContentInfoAnchor').trigger('click');
+                        if (!($('#wpdUserContentInfo').is(':visible')) && typeof lity === 'function') {
+                            // Open the modal directly. Clicking a hidden anchor found by id let a
+                            // stored comment with an element of the same id receive that click
+                            // and run whatever handlers matched the comment's markup.
+                            lity('#wpdUserContentInfo', {handler: 'inline'});
                         }
                     }
                 });

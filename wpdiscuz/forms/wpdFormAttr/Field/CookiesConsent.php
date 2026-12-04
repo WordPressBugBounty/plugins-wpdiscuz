@@ -98,10 +98,9 @@ class CookiesConsent extends Field {
         $this->cookiesConsent = filter_input(INPUT_POST, $fieldName, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE);
         $action               = Sanitizer::sanitize(INPUT_POST, "action", "FILTER_SANITIZE_STRING");
         if ($this->cookiesConsent === false && $action !== "wpdSaveEditedComment") {
-            $past = time() - YEAR_IN_SECONDS;
-            setcookie("comment_author_" . COOKIEHASH, " ", $past, "/", COOKIE_DOMAIN);
-            setcookie("comment_author_email_" . COOKIEHASH, " ", $past, "/", COOKIE_DOMAIN);
-            setcookie("comment_author_url_" . COOKIEHASH, " ", $past, "/", COOKIE_DOMAIN);
+            \wpDiscuz()->helper->forgetGuestData();
+            // the comment about to be saved must not hand the browser a new edit secret either
+            add_filter("wpdiscuz_remember_guest_comment", "__return_false");
         }
     }
 
@@ -138,10 +137,7 @@ class CookiesConsent extends Field {
 
     public function beforeSaveCommentmeta($comment) {
         if ($this->cookiesConsent === false) {
-            $past = time() - YEAR_IN_SECONDS;
-            setcookie("comment_author_" . COOKIEHASH, " ", $past, "/", COOKIE_DOMAIN);
-            setcookie("comment_author_email_" . COOKIEHASH, " ", $past, "/", COOKIE_DOMAIN);
-            setcookie("comment_author_url_" . COOKIEHASH, " ", $past, "/", COOKIE_DOMAIN);
+            \wpDiscuz()->helper->forgetGuestData();
         }
     }
 

@@ -61,7 +61,7 @@ class WpdiscuzOptions implements WpDiscuzConstants {
         $this->wmuPostMaxSize       = $this->getSizeInBytes(ini_get('post_max_size'));
         //$this->initAddons();
         //$this->initTips();
-        add_option(self::OPTION_SLUG_HASH_KEY, md5(time() . uniqid()), "", "no");
+        add_option(self::OPTION_SLUG_HASH_KEY, bin2hex(random_bytes(32)), "", "no");
         $this->initPhrases();
         $this->addOptions();
         $this->initOptions(get_option(self::OPTION_SLUG_OPTIONS));
@@ -895,7 +895,7 @@ class WpdiscuzOptions implements WpDiscuzConstants {
                 "enableQuickTags"        => 0,
                 "commenterNameMinLength" => 3,
                 "commenterNameMaxLength" => 50,
-                "storeCommenterData"     => -1,
+                "storeCommenterData"     => 365, // about as long as WordPress keeps its own commenter cookies; -1 keeps them for good
             ],
             self::TAB_RECAPTCHA      => [
                 "siteKey"               => "",
@@ -2792,8 +2792,8 @@ class WpdiscuzOptions implements WpDiscuzConstants {
                         "storeCommenterData"  => [
                             "label"                => esc_html__("Keep guest commenter credentials in browser cookies for X days", "wpdiscuz"),
                             "label_original"       => "Keep guest commenter credentials in browser cookies for X days",
-                            "description"          => esc_html__("wpDiscuz uses WordPress functions to keep guest Name, Email and Website information in cookies. Those are used to fill according fields of comment form on next commenting time. Set this option value -1 to make it unlimited. Set this option value 0 to clear those data when user closes browser.", "wpdiscuz"),
-                            "description_original" => "wpDiscuz uses WordPress functions to keep guest Name, Email and Website information in cookies. Those are used to fill according fields of comment form on next commenting time. Set this option value -1 to make it unlimited. Set this option value 0 to clear those data when user closes browser.",
+                            "description"          => esc_html__("wpDiscuz uses WordPress functions to keep guest Name, Email and Website information in cookies. Those are used to fill according fields of comment form on next commenting time. Set this option value -1 to keep them practically for good, which privacy rules such as the GDPR may not allow. Set this option value 0 to clear those data when user closes browser. New installations start with 365 days.", "wpdiscuz"),
+                            "description_original" => "wpDiscuz uses WordPress functions to keep guest Name, Email and Website information in cookies. Those are used to fill according fields of comment form on next commenting time. Set this option value -1 to keep them practically for good, which privacy rules such as the GDPR may not allow. Set this option value 0 to clear those data when user closes browser. New installations start with 365 days.",
                             "docurl"               => "https://wpdiscuz.com/docs/wpdiscuz-7/plugin-settings/comment-form/#keep-guest-commenter-credentials-in-browser-cookies-for-x-days",
                         ],
                         "commenterNameLength" => [
@@ -3932,8 +3932,8 @@ class WpdiscuzOptions implements WpDiscuzConstants {
                         "enableShortcodes"        => [
                             "label"                => esc_html__("Enable WordPress Shortcodes in Comment Content", "wpdiscuz"),
                             "label_original"       => "Enable WordPress Shortcodes in Comment Content",
-                            "description"          => esc_html__("This option allows embedding other plugins shortcodes in comment content. Some plugin shortcodes work very slow, so this may affect your page load speed if the shortcode provider plugin is not well optimized.", "wpdiscuz"),
-                            "description_original" => "This option allows embedding other plugins shortcodes in comment content. Some plugin shortcodes work very slow, so this may affect your page load speed if the shortcode provider plugin is not well optimized.",
+                            "description"          => esc_html__("Allows shortcodes in comment content and can affect page load speed. Full expansion requires a saved revision whose author and writer can both post unfiltered HTML. Other comments use the wpdiscuz_comment_shortcodes allowlist and filtered output.", "wpdiscuz"),
+                            "description_original" => "Allows shortcodes in comment content and can affect page load speed. Full expansion requires a saved revision whose author and writer can both post unfiltered HTML. Other comments use the wpdiscuz_comment_shortcodes allowlist and filtered output.",
                             "docurl"               => "",
                         ],
                         "commentReadMoreLimit"    => [
@@ -4247,7 +4247,7 @@ class WpdiscuzOptions implements WpDiscuzConstants {
     public function initProTeasers() {
         include_once WPDISCUZ_DIR_PATH . "/options/pro-teasers/class.WpdProTeaser.php";
         $teaserTpl = WPDISCUZ_DIR_PATH . "/options/pro-teasers/templates/";
-        // Ordered by https://gvectors.com/product-category/wpdiscuz/
+        // Ordered alphabetically by product name. Each addon adds its own settings tab at the same priority.
         // Priorities: 200 for position 1, +10 per addon. Positions without a teaser are skipped.
         new WpdProTeaser([
             "type"            => "fake_tab",
@@ -4422,13 +4422,25 @@ class WpdiscuzOptions implements WpDiscuzConstants {
         ], $this, $this->version);
         new WpdProTeaser([
             "type"            => "fake_tab",
+            "isactive_filter" => "wpdiscuz_wpdr_isactive",
+            "plugin_file"     => "wpdiscuz-reactions/wpdiscuz-reactions.php",
+            "tab_key"         => "wpdr",
+            "title"           => __("Reactions", "wpdiscuz"),
+            "title_original"  => "Reactions",
+            "template_path"   => $teaserTpl . "wpdiscuz-reactions.php",
+            "filter_priority" => 340,
+            "published"       => "2027-01-10 00:00:00",
+            "icon"            => "assets/addons/reactions/header.svg",
+        ], $this, $this->version);
+        new WpdProTeaser([
+            "type"            => "fake_tab",
             "isactive_filter" => "wpdiscuz_wrf_isactive",
             "plugin_file"     => "wpdiscuz-report-flagging/wpDiscuzFCommentOption.php",
             "tab_key"         => "wrf",
             "title"           => __("Report &amp; Flagging", "wpdiscuz"),
             "title_original"  => "Report &amp; Flagging",
             "template_path"   => $teaserTpl . "wpdiscuz-comment-reporting.php",
-            "filter_priority" => 340,
+            "filter_priority" => 350,
             "published"       => "2016-04-18 21:30:00",
             "icon"            => "assets/addons/report/header.png",
         ], $this, $this->version);
@@ -4440,7 +4452,7 @@ class WpdiscuzOptions implements WpDiscuzConstants {
             "title"           => __("Reviews", "wpdiscuz"),
             "title_original"  => "Reviews",
             "template_path"   => $teaserTpl . "wpdiscuz-reviews.php",
-            "filter_priority" => 350,
+            "filter_priority" => 360,
             "published"       => "2026-06-01 00:00:00",
             "icon"            => "assets/addons/reviews/header.png",
         ], $this, $this->version);
@@ -4452,7 +4464,7 @@ class WpdiscuzOptions implements WpDiscuzConstants {
             "title"           => __("Subscription Manager", "wpdiscuz"),
             "title_original"  => "Subscription Manager",
             "template_path"   => $teaserTpl . "wpdiscuz-subscription-manager.php",
-            "filter_priority" => 360,
+            "filter_priority" => 370,
             "published"       => "2017-01-27 00:08:00",
             "icon"            => "assets/addons/subscriptions/header.png",
         ], $this, $this->version);
@@ -4464,7 +4476,7 @@ class WpdiscuzOptions implements WpDiscuzConstants {
             "title"           => __("Syntax Highlighter", "wpdiscuz"),
             "title_original"  => "Syntax Highlighter",
             "template_path"   => $teaserTpl . "wpdiscuz-syntax-highlighter.php",
-            "filter_priority" => 370,
+            "filter_priority" => 380,
             "published"       => "2019-03-01 00:00:00",
             "icon"            => "assets/addons/syntax/header.png",
         ], $this, $this->version);
@@ -4477,7 +4489,7 @@ class WpdiscuzOptions implements WpDiscuzConstants {
          * "title"           => __("Tenor GIFs Integration", "wpdiscuz"),
          * "title_original"  => "Tenor GIFs Integration",
          * "template_path"   => $teaserTpl . "wpdiscuz-tenor-integration.php",
-         * "filter_priority" => 380,
+         * "filter_priority" => 390,
          * "published"       => "2020-01-01 00:00:00",
          * "icon"            => "assets/addons/tenor/header.png",
          * ], $this, $this->version);
@@ -4490,7 +4502,7 @@ class WpdiscuzOptions implements WpDiscuzConstants {
             "title"           => __("User &amp; Comment Mentioning", "wpdiscuz"),
             "title_original"  => "User &amp; Comment Mentioning",
             "template_path"   => $teaserTpl . "wpdiscuz-user-comment-mentioning.php",
-            "filter_priority" => 390,
+            "filter_priority" => 400,
             "published"       => "2016-06-20 00:00:00",
             "icon"            => "assets/addons/user-mention/header.png",
         ], $this, $this->version);
@@ -4502,7 +4514,7 @@ class WpdiscuzOptions implements WpDiscuzConstants {
             "title"           => __("User Notifications", "wpdiscuz"),
             "title_original"  => "User Notifications",
             "template_path"   => $teaserTpl . "wpdiscuz-user-notifications.php",
-            "filter_priority" => 400,
+            "filter_priority" => 410,
             "published"       => "2021-11-21 16:40:00",
             "icon"            => "assets/addons/notifications/header.png",
         ], $this, $this->version);
@@ -4515,7 +4527,7 @@ class WpdiscuzOptions implements WpDiscuzConstants {
             "title"           => __("Voice Commenting", "wpdiscuz"),
             "title_original"  => "Voice Commenting",
             "template_path"   => $teaserTpl . "wpdiscuz-voice-commenting.php",
-            "filter_priority" => 410,
+            "filter_priority" => 420,
             "no_save"         => true,
             "published"       => "2020-10-01 00:00:00",
             "icon"            => "assets/addons/voice/header.png",
@@ -4529,7 +4541,7 @@ class WpdiscuzOptions implements WpDiscuzConstants {
             "title"           => __("Widgets", "wpdiscuz"),
             "title_original"  => "Widgets",
             "template_path"   => $teaserTpl . "wpdiscuz-widgets.php",
-            "filter_priority" => 420,
+            "filter_priority" => 430,
             "no_save"         => true,
             "published"       => "2017-01-01 00:00:00",
             "icon"            => "assets/addons/widgets/header.png",

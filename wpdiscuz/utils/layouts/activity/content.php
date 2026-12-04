@@ -6,13 +6,9 @@ ob_start();
 $action       = "wpdGetActivityPage";
 $perPage      = apply_filters("wpdiscuz_content_per_page", 3);
 $lrItemsCount = 3;
-$args         = ["number" => $perPage, "status" => "all", "user_id" => "", "author_email" => ""];
-if ($currentUserId) {
-    $args["user_id"] = $currentUserId;
-} else if ($currentUserEmail) {
-    $args["author_email"] = $currentUserEmail;
-}
-if ($args["user_id"] || $args["author_email"]) {
+$args         = $this->getActivityCommentScope($currentUserId);
+if ($args) {
+    $args += ["number" => $perPage, "status" => "all"];
     $items = get_comments($args);
     if ($items && is_array($items)) {
         $args["number"] = null;

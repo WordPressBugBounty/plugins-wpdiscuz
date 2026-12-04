@@ -89,7 +89,8 @@ class WpdiscuzHelperOptimization implements WpDiscuzConstants {
      * @param type $comment current comment object
      */
     public function statusEventHandler($newStatus, $oldStatus, $comment) {
-        if ($newStatus === "approved") {
+        // resolving a block editor note approves it; it is not a comment of the discussion and nobody is notified
+        if ($newStatus === "approved" && WpdiscuzHelper::isCommentTypeShown($comment)) {
             $currentUser = wp_get_current_user();
             if ((!empty($currentUser->user_email) && $currentUser->user_email !== $comment->comment_author_email) && $this->options->subscription["isNotifyOnCommentApprove"]) {
                 $this->helperEmail->notifyOnApproving($comment);
@@ -157,7 +158,11 @@ class WpdiscuzHelperOptimization implements WpDiscuzConstants {
      * @return WP_Comment comment
      */
     public function getCommentRoot($commentId, $commentStatusIn, $includeUnapproved = null) {
-        $comment   = get_comment($commentId);
+        $comment = get_comment($commentId);
+        if (!$comment || !WpdiscuzHelper::isCommentTypeShown($comment)) {
+            // a missing or hidden parent (or a block editor note) means the thread has no readable root
+            return null;
+        }
         $condition = false;
         if (!is_null($includeUnapproved)) {
             if (is_numeric($includeUnapproved)) {

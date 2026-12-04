@@ -523,7 +523,8 @@ jQuery(document).ready(function ($) {
         maxHeight: "95%",
         maxWidth: "95%",
         rel: "wmu-lightbox",
-        fixed: true
+        fixed: true,
+        title: ''
     });
 
     //========================= SETTINGS_LOGIN =====================//
@@ -656,14 +657,15 @@ jQuery(document).ready(function ($) {
         var sibling = $(this).siblings('.wpd-graph-tools');
         sibling.css({display: sibling.is(':visible') ? 'none' : 'flex'});
     });
-    $('body').on('click', 'body', function (e) {
-        if (!$(e.target).hasClass('dashicons-admin-generic')) {
-            $('.wpd-stat-graph .wpd-box-toggle .wpd-graph-tools, #wpd-opt-search-results').hide();
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('.wpd-stat-graph .dashicons-admin-generic, .wpd-stat-graph .wpd-graph-tools').length) {
+            $('.wpd-stat-graph .wpd-graph-tools').hide();
         }
     });
     $('body').on('click', '.wpd-stat-graph .wpd-box-toggle .wpd-graph-tools span.wpd_not_clicked', function () {
         var el = $(this);
         el.removeClass('wpd_not_clicked');
+        el.closest('.wpd-graph-tools').hide();
         Cookies.set('wpd_stat_graph_interval', el.data('interval'), {expires: 365, path: location.href});
         wpd_stat_graph(el, el.parents('.wpd-box').children('.wpd-box-body'));
     });

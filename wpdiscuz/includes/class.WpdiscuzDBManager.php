@@ -155,12 +155,23 @@ class WpdiscuzDBManager implements WpDiscuzConstants {
             } else {
                 $approved = " AND `c`.`comment_approved` = '1'";
             }
-            $sql = $this->db->prepare("SELECT `c`.`comment_ID` FROM `{$this->db->comments}` AS `c`$inlineType WHERE `c`.`comment_post_ID` = %d" . $approved . " ORDER BY `comment_ID` DESC LIMIT 1;", $args["post_id"]);
+            $sql = $this->db->prepare("SELECT `c`.`comment_ID` FROM `{$this->db->comments}` AS `c`$inlineType WHERE `c`.`comment_post_ID` = %d" . $approved . str_replace("%", "%%", $this->shownCommentTypesSql("`c`.`comment_type`")) . " ORDER BY `comment_ID` DESC LIMIT 1;", $args["post_id"]);
         } else {
-            $sql = "SELECT `c`.`comment_ID` FROM `{$this->db->comments}` AS `c`$inlineType ORDER BY `comment_ID` DESC LIMIT 1;";
+            $sql = "SELECT `c`.`comment_ID` FROM `{$this->db->comments}` AS `c`$inlineType WHERE 1" . $this->shownCommentTypesSql("`c`.`comment_type`") . " ORDER BY `comment_ID` DESC LIMIT 1;";
         }
 
         return intval($this->db->get_var($sql));
+    }
+
+    /**
+     * " AND <column> NOT IN (<hidden types>)" for raw comment queries (WpdiscuzHelper::getHiddenCommentTypes())
+     */
+    private function shownCommentTypesSql($column) {
+        $types = WpdiscuzHelper::getHiddenCommentTypes();
+        if (!$types) {
+            return "";
+        }
+        return $this->db->prepare(" AND {$column} NOT IN (" . implode(", ", array_fill(0, count($types), "%s")) . ")", $types);
     }
 
     /**
@@ -195,7 +206,7 @@ class WpdiscuzDBManager implements WpDiscuzConstants {
             $sqlArgs[] = $email;
         }
 
-        $sqlCommentIds = $this->db->prepare("SELECT `comment_ID` FROM `{$this->db->comments}` WHERE `comment_post_ID` = %d AND `comment_ID` > %d" . $notAuthor . $approved . $visible . " ORDER BY `{$wpdiscuz->options->thread_display["orderCommentsBy"]}` ASC;", $sqlArgs);
+        $sqlCommentIds = $this->db->prepare("SELECT `comment_ID` FROM `{$this->db->comments}` WHERE `comment_post_ID` = %d AND `comment_ID` > %d" . $notAuthor . $approved . $visible . str_replace("%", "%%", $this->shownCommentTypesSql("`comment_type`")) . " ORDER BY `{$wpdiscuz->options->thread_display["orderCommentsBy"]}` ASC;", $sqlArgs);
 
         return $this->db->get_col($sqlCommentIds);
     }
@@ -218,7 +229,9 @@ class WpdiscuzDBManager implements WpDiscuzConstants {
         ), array_merge(array($sqlPart), $visibleCommentIdsArr));
 
 
-        $sqlCommentIds        = "SELECT `comment_ID` FROM `{$this->db->comments}` WHERE " . $visible . $approved . ";";
+        // only comments of this post that wpDiscuz shows count as present: the answer must not tell whether any other id exists
+        $postOnly             = !empty($args["post_id"]) ? $this->db->prepare(" AND `comment_post_ID` = %d", $args["post_id"]) : "";
+        $sqlCommentIds        = "SELECT `comment_ID` FROM `{$this->db->comments}` WHERE " . $visible . $approved . $postOnly . $this->shownCommentTypesSql("`comment_type`") . ";";
         $notRemovedCommentIDs = $this->db->get_col($sqlCommentIds);
 
         return array_values(array_diff($visibleCommentIdsArr, $notRemovedCommentIDs));
@@ -252,13 +265,66 @@ class WpdiscuzDBManager implements WpDiscuzConstants {
         return $this->db->get_col($sql);
     }
 
+    /**
+     * Distinct commenter identities within a primary-key window, in the form
+     * the legacy author cache was keyed by. The window keeps the query on the
+     * primary key index; grouping compares bytes, since the file name is an
+     * md5 of the exact values. The cursor is the group's smallest comment ID.
+     */
+    public function getLegacyCacheUserKeys($afterCursor, $windowEnd, $limit) {
+        $sql  = $this->db->prepare("SELECT MIN(`comment_ID`) AS `cursor`, MIN(`user_id`) AS `user_id`, MIN(`comment_author_email`) AS `comment_author_email`, MIN(`comment_author`) AS `comment_author` FROM `{$this->db->comments}` WHERE `comment_ID` > %d AND `comment_ID` <= %d GROUP BY `user_id`, CAST(`comment_author_email` AS BINARY), CAST(`comment_author` AS BINARY) ORDER BY `cursor` ASC LIMIT %d;", $afterCursor, $windowEnd, $limit);
+        $rows = $this->db->get_results($sql, ARRAY_A);
+
+        // null tells the caller to retry; an empty result would end the window
+        return $this->db->last_error ? null : $rows;
+    }
+
+    /**
+     * The first comment form is created when the plugin is installed, so its
+     * date tells when wpDiscuz first ran on this site.
+     */
+    public function getOldestFormDateGmt() {
+        // wpdFormConst::WPDISCUZ_FORMS_CONTENT_TYPE; the form classes may not be loaded yet
+        $sql = $this->db->prepare("SELECT MIN(`post_date_gmt`) FROM `{$this->db->posts}` WHERE `post_type` = %s AND `post_date_gmt` > '0000-00-00 00:00:00';", "wpdiscuz_form");
+
+        return (string)$this->db->get_var($sql);
+    }
+
+    public function hasCommentsBefore($dateGmt) {
+        $sql = $this->db->prepare("SELECT `comment_ID` FROM `{$this->db->comments}` WHERE `comment_date_gmt` < %s AND `comment_date_gmt` > '0000-00-00 00:00:00' LIMIT 1;", $dateGmt);
+
+        $id = $this->db->get_var($sql);
+        return $this->db->last_error ? null : (bool)$id;
+    }
+
+    public function getMaxCommentId() {
+        $id = $this->db->get_var("SELECT MAX(`comment_ID`) FROM `{$this->db->comments}`;");
+        return $this->db->last_error ? null : (int)$id;
+    }
+
+    public function getLegacyCachePostIds($afterPostId, $limit) {
+        $sql = $this->db->prepare("SELECT DISTINCT `comment_post_ID` FROM `{$this->db->comments}` WHERE `comment_post_ID` > %d ORDER BY `comment_post_ID` ASC LIMIT %d;", $afterPostId, $limit);
+        $ids = $this->db->get_col($sql);
+
+        // null tells the caller to retry; an empty result would end the stage
+        return $this->db->last_error ? null : array_map("intval", $ids);
+    }
+
+    public function getDistinctUserRoleSets() {
+        $sql = $this->db->prepare("SELECT DISTINCT `meta_value` FROM `{$this->db->usermeta}` WHERE `meta_key` = %s;", $this->db->prefix . "capabilities");
+
+        $roles = $this->db->get_col($sql);
+        return $this->db->last_error ? null : $roles;
+    }
+
     public function getParentCommentsHavingReplies($postId, $commentStatusIn) {
         if (count($commentStatusIn) === 1) {
             $approved = " AND `c1`.`comment_approved` = '1' AND `c2`.`comment_approved` = '1'";
         } else {
             $approved = " AND `c1`.`comment_approved` IN('1','0') AND `c2`.`comment_approved` IN('1','0')";
         }
-        $sql  = $this->db->prepare("SELECT `c1`.`comment_ID` FROM `{$this->db->comments}` AS `c1` INNER JOIN  `{$this->db->comments}` AS `c2` ON `c1`.`comment_post_ID` = `c2`.`comment_post_ID` AND `c2`.`comment_parent` = `c1`.`comment_ID` WHERE `c1`.`comment_post_ID` = %d AND `c1`.`comment_parent` = 0 $approved GROUP BY `c1`.`comment_ID` ORDER BY `c1`.`comment_ID` DESC;", $postId);
+        $types = str_replace("%", "%%", $this->shownCommentTypesSql("`c1`.`comment_type`") . $this->shownCommentTypesSql("`c2`.`comment_type`"));
+        $sql  = $this->db->prepare("SELECT `c1`.`comment_ID` FROM `{$this->db->comments}` AS `c1` INNER JOIN  `{$this->db->comments}` AS `c2` ON `c1`.`comment_post_ID` = `c2`.`comment_post_ID` AND `c2`.`comment_parent` = `c1`.`comment_ID` WHERE `c1`.`comment_post_ID` = %d AND `c1`.`comment_parent` = 0 $approved $types GROUP BY `c1`.`comment_ID` ORDER BY `c1`.`comment_ID` DESC;", $postId);
         $data = $this->db->get_col($sql);
 
         return $data;
@@ -851,16 +917,17 @@ class WpdiscuzDBManager implements WpDiscuzConstants {
             if (!is_array($stat)) {
                 $stat = [];
             }
-            if ($stat && array_key_exists(self::POSTMETA_REACTED, $stat) && $stat[self::POSTMETA_REACTED]) {
+            // a cached id of a hidden type (a note voted on before wpDiscuz 7.7.1) is recomputed
+            if ($stat && array_key_exists(self::POSTMETA_REACTED, $stat) && $stat[self::POSTMETA_REACTED] && WpdiscuzHelper::isCommentTypeShown((int)$stat[self::POSTMETA_REACTED])) {
                 $reacted = (int)$stat[self::POSTMETA_REACTED];
             } else {
-                $sql                          = $this->db->prepare("SELECT v.`comment_id` FROM `{$this->usersVoted}` AS `v` INNER JOIN `{$this->db->comments}` AS `c` ON `v`.`comment_id` = `c`.`comment_ID` WHERE `c`.`comment_post_ID`  = %d AND `c`.`comment_approved` = '1' GROUP BY `v`.`comment_id` ORDER BY COUNT(`v`.`comment_id`) DESC, `c`.`comment_ID` DESC LIMIT 1;", $postId);
+                $sql                          = $this->db->prepare("SELECT v.`comment_id` FROM `{$this->usersVoted}` AS `v` INNER JOIN `{$this->db->comments}` AS `c` ON `v`.`comment_id` = `c`.`comment_ID` WHERE `c`.`comment_post_ID`  = %d AND `c`.`comment_approved` = '1'" . str_replace("%", "%%", $this->shownCommentTypesSql("`c`.`comment_type`")) . " GROUP BY `v`.`comment_id` ORDER BY COUNT(`v`.`comment_id`) DESC, `c`.`comment_ID` DESC LIMIT 1;", $postId);
                 $reacted                      = (int)$this->db->get_var($sql);
                 $stat[self::POSTMETA_REACTED] = $reacted;
                 update_post_meta($postId, self::POSTMETA_STATISTICS, $stat);
             }
         } else {
-            $sql     = $this->db->prepare("SELECT v.`comment_id` FROM `{$this->usersVoted}` AS `v` INNER JOIN `{$this->db->comments}` AS `c` ON `v`.`comment_id` = `c`.`comment_ID` WHERE `c`.`comment_post_ID`  = %d AND `c`.`comment_approved` = '1' GROUP BY `v`.`comment_id` ORDER BY COUNT(`v`.`comment_id`) DESC, `c`.`comment_ID` DESC LIMIT 1;", $postId);
+            $sql     = $this->db->prepare("SELECT v.`comment_id` FROM `{$this->usersVoted}` AS `v` INNER JOIN `{$this->db->comments}` AS `c` ON `v`.`comment_id` = `c`.`comment_ID` WHERE `c`.`comment_post_ID`  = %d AND `c`.`comment_approved` = '1'" . str_replace("%", "%%", $this->shownCommentTypesSql("`c`.`comment_type`")) . " GROUP BY `v`.`comment_id` ORDER BY COUNT(`v`.`comment_id`) DESC, `c`.`comment_ID` DESC LIMIT 1;", $postId);
             $reacted = intval($this->db->get_var($sql));
         }
 
@@ -868,7 +935,7 @@ class WpdiscuzDBManager implements WpDiscuzConstants {
     }
 
     public function getHottestTree($commentId) {
-        $sql  = $this->db->prepare("SELECT * FROM (SELECT * FROM `{$this->db->comments}`) `c`,(SELECT @pv := %d) AS `init` WHERE FIND_IN_SET(`c`.`comment_parent`, @pv) AND LENGTH(@pv := CONCAT(@pv, ',', `c`.`comment_ID`))", $commentId);
+        $sql  = $this->db->prepare("SELECT * FROM (SELECT * FROM `{$this->db->comments}` WHERE 1" . str_replace("%", "%%", $this->shownCommentTypesSql("`comment_type`")) . ") `c`,(SELECT @pv := %d) AS `init` WHERE FIND_IN_SET(`c`.`comment_parent`, @pv) AND LENGTH(@pv := CONCAT(@pv, ',', `c`.`comment_ID`))", $commentId);
         $data = $this->db->get_results($sql, ARRAY_A);
 
         return $data;
@@ -1258,7 +1325,7 @@ class WpdiscuzDBManager implements WpDiscuzConstants {
     public function regenerateClosedComments($ids) {
         foreach ($ids as $k => $id) {
             update_comment_meta($id, self::META_KEY_CLOSED, "1");
-            wp_update_comment(["comment_ID" => $id, "comment_karma" => 0, "wpdiscuz_comment_update" => true]);
+            wpDiscuz()->helper->updateComment(["comment_ID" => $id, "comment_karma" => 0, "wpdiscuz_comment_update" => true]);
         }
     }
 

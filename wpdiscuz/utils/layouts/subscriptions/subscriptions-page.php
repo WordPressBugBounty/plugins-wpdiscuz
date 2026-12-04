@@ -9,7 +9,7 @@ if ($currentUser && $currentUser->ID) {
     $currentUserEmail = $currentUser->user_email;
 } else {
     $currentUserId    = 0;
-    $currentUserEmail = isset($_COOKIE["comment_author_email_" . COOKIEHASH]) ? sanitize_email(wp_unslash($_COOKIE["comment_author_email_" . COOKIEHASH])) : "";
+    $currentUserEmail = $this->getVerifiedGuestEmail();
 }
 
 if ($action && $currentUserEmail) {

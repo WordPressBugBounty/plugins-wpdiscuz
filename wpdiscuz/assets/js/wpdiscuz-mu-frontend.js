@@ -260,14 +260,18 @@ jQuery(document).ready(function ($) {
 
     if (parseInt(wpdiscuzAjaxObj.wmuIsLightbox)) {
 
+        // Bind the lightbox only inside wpDiscuz's own attachment markup, never to a
+        // .wmu-lightbox class written into a comment, and print no title: Colorbox inserts
+        // the title as HTML, so a title attribute under a commenter's control could run script.
         function wmuAddLightBox() {
 
             if (wpdiscuzAjaxObj.postAttachmentsAsGallery) {
-                $(".wmu-lightbox").colorbox({
+                $(".wmu-attached-images .wmu-lightbox").colorbox({
                     maxHeight: "95%",
                     maxWidth: "95%",
                     rel: 'wmu-lightbox',
-                    fixed: true
+                    fixed: true,
+                    title: ''
                 });
             } else {
                 $(".wmu-attached-images").each(function () {
@@ -279,11 +283,12 @@ jQuery(document).ready(function ($) {
                 });
 
                 // initialize colorbox
-                $('.wmu-lightbox').colorbox({
+                $('.wmu-attached-images .wmu-lightbox').colorbox({
                     maxHeight: "95%",
                     maxWidth: "95%",
                     photo: true,
                     fixed: true,
+                    title: '',
                     rel: function () {
                         return $(this).attr('rel');
                     }

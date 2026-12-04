@@ -15,7 +15,8 @@ if (!defined("ABSPATH")) {
  *                             for old addon versions that don't register the isactive_filter hook
  *   tab_key          string   Tab key — created by fake_tab, or existing core tab for inline
  *   template_path    string   Absolute path to the teaser template file
- *   published        string   MySQL datetime of the addon's original publish date (e.g. '2016-10-22 16:08:00')
+ *   published        string   MySQL datetime of the addon's original publish date (e.g. '2016-10-22 16:08:00');
+ *                             a future date keeps the teaser hidden until then
  *
  * Config keys for type = 'fake_tab':
  *   title            string   Translated tab title
@@ -44,6 +45,11 @@ class WpdProTeaser {
         $this->config  = $config;
         $this->options = $options;
         $this->version = $version;
+
+        // An addon announced ahead of its release isn't shown before it can be bought.
+        if (!empty($config["published"]) && strtotime($config["published"]) > time()) {
+            return;
+        }
 
         if ($config["type"] === "fake_tab") {
             add_filter("wpdiscuz_settings", [$this, "addFakeTab"], $config["filter_priority"]);
