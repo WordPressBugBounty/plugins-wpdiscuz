@@ -32,7 +32,9 @@ if( ! defined( 'ABSPATH' ) ) exit;
  *
  * A news item reaches an admin through a channel only when BOTH scopes allow
  * its content category AND (for addon-targeted items) its relevance category.
- * Everything defaults to enabled — only an explicit false disables.
+ * Promotional categories default to disabled: an administrator has to tick them.
+ * Only DEFAULT_ON_CATEGORIES (license-service emails and the relevance filters,
+ * which only narrow what the other categories let through) default to enabled.
  */
 class PrefsService {
 
@@ -48,6 +50,12 @@ class PrefsService {
 
     /** Categories that only exist on the emails channel. */
     public const EMAIL_ONLY_CATEGORIES = [ 'expiry_reminder', 'renewal_offer', 'abandoned_checkout', 'blocked_update', 'recommendations' ];
+
+    /**
+     * Categories enabled until an administrator saves a choice. Everything else (news,
+     * discounts, renewal offers, abandoned checkouts, recommendations) is opt-in.
+     */
+    public const DEFAULT_ON_CATEGORIES = [ 'expiry_reminder', 'blocked_update', 'addons_installed', 'addons_not_installed' ];
 
     private $config;
 
@@ -73,7 +81,7 @@ class PrefsService {
 
     /**
      * Shape: ['unsubscribed' => bool, 'notices' => [cat => bool], 'emails' => [cat => bool]]
-     * Missing meta or missing keys mean enabled.
+     * Missing meta or missing keys mean the default (DEFAULT_ON_CATEGORIES).
      */
     public function get_user_prefs( int $user_id ): array {
         $raw = get_user_meta( $user_id, $this->config->get_user_prefs_meta(), true );
@@ -82,7 +90,7 @@ class PrefsService {
         $prefs = [ 'unsubscribed' => ! empty( $raw['unsubscribed'] ) ];
         foreach( self::CHANNELS as $channel ) {
             foreach( self::channel_categories( $channel ) as $category ) {
-                $prefs[ $channel ][ $category ] = ! isset( $raw[ $channel ][ $category ] ) || ! empty( $raw[ $channel ][ $category ] );
+                $prefs[ $channel ][ $category ] = self::stored_or_default( $raw, $channel, $category );
             }
         }
 
@@ -105,7 +113,7 @@ class PrefsService {
     // ==========================================
 
     /**
-     * Shape: ['notices' => [cat => bool], 'emails' => [cat => bool]] — missing keys mean enabled.
+     * Shape: ['notices' => [cat => bool], 'emails' => [cat => bool]] — missing keys mean the default (DEFAULT_ON_CATEGORIES).
      */
     public function get_site_prefs(): array {
         $raw = get_option( $this->config->get_site_prefs_option(), [] );
@@ -114,7 +122,7 @@ class PrefsService {
         $prefs = [];
         foreach( self::CHANNELS as $channel ) {
             foreach( self::channel_categories( $channel ) as $category ) {
-                $prefs[ $channel ][ $category ] = ! isset( $raw[ $channel ][ $category ] ) || ! empty( $raw[ $channel ][ $category ] );
+                $prefs[ $channel ][ $category ] = self::stored_or_default( $raw, $channel, $category );
             }
         }
 
@@ -126,6 +134,13 @@ class PrefsService {
      */
     public function save_site_prefs( array $enabled_by_channel ): void {
         update_option( $this->config->get_site_prefs_option(), $this->normalize_matrix( $enabled_by_channel ) );
+    }
+
+    /** A saved choice wins; with none saved, only DEFAULT_ON_CATEGORIES are enabled. */
+    private static function stored_or_default( array $raw, string $channel, string $category ): bool {
+        if( isset( $raw[ $channel ][ $category ] ) ) return ! empty( $raw[ $channel ][ $category ] );
+
+        return in_array( $category, self::DEFAULT_ON_CATEGORIES, true );
     }
 
     private function normalize_matrix( array $enabled_by_channel ): array {

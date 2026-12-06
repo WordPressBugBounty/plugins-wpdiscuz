@@ -1,3 +1,8 @@
+= Comments - wpDiscuz v7.8.1 - 06.12.2026 =
+
+* Changed: Addon news and promotional emails are now opt-in.
+* Changed: Removed the orange menu dot and the "Enable addon news?" notice.
+
 = Comments - wpDiscuz v7.8.0 - 04.12.2026 =
 
 * Fixed: The Comment Statistic date filter on the wpDiscuz dashboard now closes when you choose a date range or click outside the menu.

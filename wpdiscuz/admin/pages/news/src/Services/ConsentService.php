@@ -34,6 +34,8 @@ class ConsentService {
     }
 
     public function should_show_optin_notice(): bool {
+        return false; // Temporarily disabled: no opt-in notice until it is reviewed. Remove this line to restore it.
+        // phpcs:ignore Squiz.PHP.NonExecutableCode.Unreachable
         if( $this->is_enabled()
             || get_option( $this->config->get_optin_notice_dismissed_option(), false )
             || ! current_user_can( 'activate_plugins' ) ) {
@@ -63,6 +65,8 @@ class ConsentService {
      * notice, and the dot is what stays behind.
      */
     public function needs_attention(): bool {
+        return false; // Temporarily disabled: no menu dot, no highlight, no "Remind me later". Remove this line to restore it.
+        // phpcs:ignore Squiz.PHP.NonExecutableCode.Unreachable
         if( $this->is_enabled() || ! current_user_can( 'activate_plugins' ) ) return false;
 
         $snoozed_at = $this->get_snoozed_sites()[ get_current_blog_id() ] ?? 0;

@@ -3,7 +3,7 @@ Contributors: gVectors Team
 Tags: ajax comments, comment form, live comments, comment system, inline comments
 Requires at least: 6.4
 Tested up to: 7.2
-Stable tag: 7.8.0
+Stable tag: 7.8.1
 Requires PHP: 8.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -229,38 +229,9 @@ No personal data, no email addresses, and no comment content is ever sent to thi
 
 Please remember to delete all caches and purge CDN after the update.
 
-= Comments - wpDiscuz v7.8.0 - 04.12.2026 =
+= Comments - wpDiscuz v7.8.1 - 06.12.2026 =
 
-* Fixed: The Comment Statistic date filter on the wpDiscuz dashboard now closes when you choose a date range or click outside the menu.
-* Changed: The Addons Store notice now uses wpDiscuz greens for its leading border, storefront icon, and the text and border of the Browse All button.
-* Changed: The wpDiscuz menu now shows » Addons and » News. The gvectors_license_menu_title and gvectors_news_menu_title filters set the submenu labels for wpDiscuz.
-* Added: The Addons Store announcement shows where to buy, install and manage wpDiscuz addons from the WordPress dashboard. Administrators can dismiss it for their own account.
-* Added: A preview of one more addon in wpDiscuz settings. It stays hidden until the addon's release date, so the settings never advertise an addon that can't be bought yet.
-* Added: When wpForo 3.2.0 through 3.2.5 loads its license module first, wpDiscuz pauses its Addons Store and the updates it provides. Administrators see a notice to update wpForo to version 3.2.6 or later.
-* Changed: wpDiscuz now requires PHP 8.1 or newer. If your site runs PHP 8.0, upgrade PHP before you update wpDiscuz.
-* Added: WpdiscuzHelper::isPostParticipant($userId, $postId) tells whether a member took part in a post: an approved comment or a confirmed subscription with their account address. On a password-protected post only those made with its current password count, so these posts start with no participants after the update. BuddyPress Integration, User Comment Mentioning and User Notifications use it to choose whom to notify.
-* Changed: The title of a [spoiler] in a comment is printed as plain text (markup in it is dropped); before, it was printed as HTML.
-* Added: WpdiscuzHelper::getProvenGuestEmail() returns the address a guest browser has proven, a verified mailbox or the comment_author_email cookie confirmed by the guest comment secret, for addons that must not trust the address cookie alone (Online Users).
-* Fixed: Security. Block editor notes (WordPress 6.9+) are meant for editors only, but wpDiscuz showed their text to visitors in live updates, "Read more", single comment links, the hottest thread and the most reacted comment, let visitors vote on them, and e-mailed resolved notes to subscribers. WpdiscuzHelper::getHiddenCommentTypes() and the wpdiscuz_hidden_comment_types filter list the comment types wpDiscuz now leaves out.
-* Fixed: Security. A post author could pin or close a comment on another post.
-* Fixed: Security. wpDiscuz requests and WpdiscuzHelper::canCurrentUserAccessPost() now check the post type: posts of non-public types without a wpDiscuz form, such as reusable blocks and menus, or of unregistered types, are open only to users who can edit them. Types and posts with a wpDiscuz form keep working. The new wpdiscuz_is_post_type_served filter and WpdiscuzHelper::isPostTypeServed() cover sites loading wpDiscuz another way.
-* Fixed: Security. Comment file uploads now refuse HTML, script, SVG, XML, server-script and executable files, including .py, .rb, .pl, .sh and .inc, whatever the allowed file types list says. Older Media Uploader versions added the administrator's own types, HTML and JavaScript included, to that list, which let a guest upload a page served from the site's own address.
-* Fixed: A comment file that could not be moved into the uploads folder (full disk, wrong permissions) was dropped without a trace; the failure is now written to the PHP error log.
-* Changed: New installations keep a guest's name, e-mail and website cookies for 365 days instead of practically for good (-1). Existing sites keep the value they have; the option description now explains what -1 means.
-* Added: An Addons Store for buying, installing and updating addons, plus optional News & Emails. The wpdiscuz_gvectors_admin_menu action passes the parent menu slug to modules registering these pages.
-* Fixed: Security. On WordPress VIP and similar hosts, wpDiscuz could get stuck cleaning up old cache files that may contain emails, IP addresses or password hashes. Cleanup now resumes after interruptions. Ask your host to remove remaining legacy files and purge any cached copies. Reported by an external security researcher.
-* Changed: wpDiscuz turns off its file cache when uploads use a remote PHP stream wrapper.
-* Fixed: Security. A custom Text Area form field could show its value as live HTML and run JavaScript for visitors and moderators viewing the comment, and depending on the field settings a guest could fill it in. Field values are now shown as plain text, and the bundled lightbox opens only inline elements referenced by id. Reported through Wordfence.
-* Fixed: Security. Comment spans no longer accept id, title or contenteditable. Reserved classes are stripped from decoded markup using wpdiscuz_reserved_class_prefixes and wpdiscuz_allowed_content_classes. Comment IDs are validated, and the user-settings window opens directly. Reported through Wordfence.
-* Fixed: Security. With the Media Uploader lightbox on (the default), a guest could add span markup that the lightbox treated as an attachment and whose title it printed as HTML, running JavaScript for anyone who clicked it. The lightbox now opens only wpDiscuz's own attachment images and prints no title. Reported through Wordfence.
-* Fixed: Editing a comment from the comment list, pinning it, or running the closed-comments regeneration tool stripped paragraphs, lists, underlines, code blocks, line breaks and emoji from comments by guests and by users without the unfiltered_html capability. These updates now keep the tags wpDiscuz allows when a comment is saved.
-* Fixed: Saving a comment from the edit form without changing its text marked it as edited when the text contained quotes or a backslash, as every comment with an emoji or a code block does.
-* Fixed: Security. Unrestricted comment shortcodes require a saved revision from a writer and author with permission to post unfiltered HTML. Other comments, including older ones, expand only shortcodes enabled through wpdiscuz_comment_shortcodes, with filtered output. Reported through Wordfence.
-* Fixed: Security. Anyone who knew a guest's email address and shared their IP address, for example on the same office network, could overwrite the guest's comment through the edit form. Editing a guest comment now needs a secret kept in an HttpOnly cookie in the guest's browser, so older guest comments can't be edited by their authors. Reported through Wordfence.
-* Fixed: Security. Guest Activity in My Content and Settings shows only comments saved with the browser's comment token. Guests confirm their email address to view subscriptions or request deletion links. Existing unsubscribe links still work.
-* Fixed: Security. A logged-in user could set a display name that, when another user @mentioned them in a comment containing a link, ran JavaScript for moderators and visitors viewing the comment. User mentions are now escaped and are no longer expanded inside HTML markup. Reported through Patchstack.
-* Fixed: A user mention inside a link's text no longer produces a link inside the link, and @ann no longer breaks a longer mention such as @anna or @annabel.
-* Fixed: A user mention directly followed by a line break, a quotation mark, an apostrophe or another HTML entity (for example "@ann" or @ann at the end of a line) was not linked and the mentioned user was not notified.
-* Fixed: Image URL Conversion now previews bare image URLs containing apostrophes or followed by a literal greater-than sign. A link labeled with an image URL shows the preview inside the original link. For these links, wpdiscuz_source_to_image_conversion receives the updated link as its first argument and the image URL as its second.
+* Changed: Addon news and promotional emails are now opt-in.
+* Changed: Removed the orange menu dot and the "Enable addon news?" notice.
 
 [See the changelog for all versions](https://plugins.svn.wordpress.org/wpdiscuz/trunk/changelog.txt)
